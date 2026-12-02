@@ -111,7 +111,7 @@ function Card({ m }: { m: GalleryItem }) {
               >
                 <MemoryThumb m={x} className="transition duration-500 group-hover:scale-[1.03]" />
                 {shape === "multi" && i === 2 && m.media.length > 3 ? (
-                  <span className="absolute inset-0 flex items-center justify-center bg-ink/45 font-mono text-sm text-ground">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/50 font-mono text-sm text-white">
                     +{m.media.length - 3}
                   </span>
                 ) : null}
