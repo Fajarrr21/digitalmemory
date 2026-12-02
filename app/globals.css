@@ -13,9 +13,9 @@
   --paper-2: #f5e8d8;
   --ink: #403a36;
   --ink-soft: #6f6862;
-  --ink-faint: #9c9089;
+  --ink-faint: #776b64;
   --accent: #e8b4b8;
-  --accent-ink: #b76a74;
+  --accent-ink: #9a5560;
   --blush: #f4d6d8;
   --rule: #e7d8c6;
   --rule-soft: #efe3d4;
@@ -172,8 +172,8 @@ body::before {
     --paper-2: #fbf2e6;
     --ink: #403a36;
     --ink-soft: #6f6862;
-    --ink-faint: #9c9089;
-    --accent-ink: #b76a74;
+    --ink-faint: #776b64;
+    --accent-ink: #9a5560;
     --rule: #e7d8c6;
     --rule-soft: #efe3d4;
   }

@@ -4,6 +4,8 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { heartBurst } from "@/components/ui/heart-burst";
+import { Scribble } from "@/components/ui/scribble";
 import { openCapsule } from "../actions";
 
 /**
@@ -30,7 +32,10 @@ export function OpenCapsule({ id, opened, children }: { id: string; opened: bool
     }
     if (!fresh) return;
     const on = setTimeout(() => setUnsealing(true), 0);
-    const off = setTimeout(() => setUnsealing(false), 2400);
+    const off = setTimeout(() => {
+      setUnsealing(false);
+      heartBurst();
+    }, 2400);
     return () => {
       clearTimeout(on);
       clearTimeout(off);
@@ -94,7 +99,7 @@ export function OpenCapsule({ id, opened, children }: { id: string; opened: bool
 
   return (
     <motion.div initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-      <p className="mb-4 font-hand text-2xl text-accent-ink">Dari kita yang dulu, untuk kita yang sekarang. ♡</p>
+      <p className="mb-4 font-hand text-2xl text-accent-ink"><Scribble type="highlight" delay={700}>Dari kita yang dulu, untuk kita yang sekarang.</Scribble> ♡</p>
       {children}
     </motion.div>
   );

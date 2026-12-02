@@ -74,6 +74,11 @@ export default async function DiaryPage({
                 {day.letterStatus ? (
                   <span className="text-sm" title={`letter ${day.letterStatus}`}>💌</span>
                 ) : null}
+                {day.memories.length === 0 ? (
+                  <span className="ml-auto text-sm text-ink-faint">
+                    {day.rating ? "Cuma rating hari ini." : "Ada surat hari ini."}
+                  </span>
+                ) : null}
               </div>
 
               {day.memories.length > 0 ? (
@@ -90,11 +95,7 @@ export default async function DiaryPage({
                     />
                   ))}
                 </div>
-              ) : (
-                <p className="text-sm text-ink-faint">
-                  {day.rating ? "Cuma rating hari ini." : "Ada surat hari ini."}
-                </p>
-              )}
+              ) : null}
             </section>
           ))}
         </div>
@@ -104,7 +105,7 @@ export default async function DiaryPage({
         <div className="flex justify-center pt-2">
           <Link
             href={`/diary?take=${take + PAGE}${viewingPartner ? "&who=partner" : ""}`}
-            className="rounded-full border border-rule px-5 py-2.5 text-sm text-ink-soft transition hover:border-accent-ink/40 hover:text-accent-ink"
+            className="inline-flex min-h-11 items-center rounded-full border border-rule px-5 text-sm text-ink-soft transition hover:border-accent-ink/40 hover:text-accent-ink"
           >
             Muat lebih banyak
           </Link>

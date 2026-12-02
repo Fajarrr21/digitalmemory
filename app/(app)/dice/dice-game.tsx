@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { heartBurst } from "@/components/ui/heart-burst";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PaperCard } from "@/components/ui/paper-card";
 import type { RealtimeChannel } from "@supabase/supabase-js";
@@ -708,6 +709,10 @@ function BoardEnded({
   const reduce = useReducedMotion();
   const [pending, start] = useTransition();
   const iWon = view.winner === view.selfId;
+  useEffect(() => {
+    const t = setTimeout(heartBurst, 600);
+    return () => clearTimeout(t);
+  }, []);
   const loser = iWon ? view.partnerName : "kamu";
   const pawns: Pawn[] = [
     { id: view.selfId, name: faces.me.name, avatar: faces.me.avatar, color: "#D99AA8", at: view.positions[view.selfId] ?? 0 },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { heartBurst } from "@/components/ui/heart-burst";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PaperCard } from "@/components/ui/paper-card";
 import { cn } from "@/lib/utils";
@@ -370,6 +371,11 @@ function Result({ view, onChange }: { view: QuizView; onChange: (v: QuizView) =>
   const me = scoreOf(view.revealed.map((r) => ({ idx: r.idx, correct: r.mine.correct })));
   const them = scoreOf(view.revealed.map((r) => ({ idx: r.idx, correct: r.theirs.correct })));
   const win = winnerOf(me.right, them.right);
+  useEffect(() => {
+    // after the two score cards have landed
+    const t = setTimeout(heartBurst, 1800);
+    return () => clearTimeout(t);
+  }, []);
   const bothWrong = view.revealed.filter((r) => !r.mine.correct && !r.theirs.correct);
   const learned = view.revealed.filter((r) => !r.mine.correct);
   const step = (i: number) => ({

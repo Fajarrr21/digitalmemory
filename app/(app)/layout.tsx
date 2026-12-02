@@ -51,8 +51,8 @@ export default async function AppLayout({
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center print:hidden justify-between gap-4 px-5 pt-6 pb-2 md:px-10 md:pt-8">
-          <p className="font-display text-xl font-medium text-ink text-balance md:text-2xl">
+        <header className="flex items-center print:hidden justify-between gap-3 px-5 pt-6 pb-2 md:px-10 md:pt-8">
+          <p className="min-w-0 font-display text-lg leading-tight font-medium text-ink text-balance md:text-2xl">
             {hello}
           </p>
           <div className="flex flex-none items-center gap-2">
@@ -61,7 +61,7 @@ export default async function AppLayout({
               aria-label={
                 waiting > 0 ? `${waiting} hal menunggu kamu` : "Tidak ada yang menunggu"
               }
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-rule text-ink-soft transition hover:border-accent-ink/40 hover:text-accent-ink"
+              className="relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-rule text-ink-soft transition hover:border-accent-ink/40 hover:text-accent-ink"
             >
               <span aria-hidden>🔔</span>
               {waiting > 0 ? (
@@ -73,18 +73,10 @@ export default async function AppLayout({
             <ThemeToggle />
             <Link
               href="/profile"
-              className="inline-flex h-9 items-center rounded-full border border-rule px-3 text-sm text-ink-soft transition hover:text-accent-ink hover:border-accent-ink/40"
+              className="inline-flex h-11 items-center rounded-full border border-rule px-4 text-sm text-ink-soft transition hover:text-accent-ink hover:border-accent-ink/40"
             >
               Profile
             </Link>
-            <form action="/auth/sign-out" method="post">
-              <button
-                type="submit"
-                className="inline-flex h-9 items-center rounded-full px-3 text-sm text-ink-faint transition hover:text-ink-soft"
-              >
-                Sign out
-              </button>
-            </form>
           </div>
         </header>
 

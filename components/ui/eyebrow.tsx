@@ -10,7 +10,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "font-mono text-[11px] uppercase tracking-[0.18em] text-accent-ink",
+        "font-mono text-xs uppercase tracking-[0.16em] text-accent-ink",
         className,
       )}
     >

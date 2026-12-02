@@ -47,7 +47,7 @@ export function ThemeToggle() {
       title={`Theme: ${label} (tap to change)`}
       aria-label={`Theme: ${label}. Tap to change.`}
       className={cn(
-        "inline-flex h-9 w-9 items-center justify-center rounded-full border border-rule text-ink-soft transition hover:text-accent-ink hover:border-accent-ink/40",
+        "inline-flex h-11 w-11 items-center justify-center rounded-full border border-rule text-ink-soft transition hover:text-accent-ink hover:border-accent-ink/40",
       )}
     >
       {mode === "dark" ? (

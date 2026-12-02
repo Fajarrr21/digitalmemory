@@ -37,9 +37,9 @@ export default async function UsPage() {
           Our Little Universe
         </h1>
         <p className="mt-2 font-hand text-xl text-accent-ink">tempat kenangan kita disimpan ♡</p>
-        <div className="mt-3 flex justify-center gap-4 text-sm">
-          <Link href="/book" className="text-accent-ink hover:underline">📖 Buku Kita</Link>
-          <Link href="/capsule" className="text-accent-ink hover:underline">🕰️ Kapsul Waktu</Link>
+        <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
+          <Link href="/book" className="inline-flex min-h-11 items-center rounded-full border border-rule bg-paper px-4 text-accent-ink transition hover:border-accent-ink/40">📖 Buku Kita</Link>
+          <Link href="/capsule" className="inline-flex min-h-11 items-center rounded-full border border-rule bg-paper px-4 text-accent-ink transition hover:border-accent-ink/40">🕰️ Kapsul Waktu</Link>
         </div>
       </div>
 

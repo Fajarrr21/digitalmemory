@@ -56,6 +56,10 @@ for timezone-aware dates, Vitest for unit tests.
   (`bg-ground`, `text-ink`, `bg-paper`, `text-accent-ink`, …) that auto-resolve for
   light / dark / system. Fonts: Fraunces (display), Instrument Sans (body), Caveat
   (handwritten accents), IBM Plex Mono (metadata). Keep pink an accent, not a flood.
+  Hand-drawn marks: `components/ui/scribble.tsx` (rough-notation underline/
+  highlight/circle, accent ink). Real celebrations only: `heartBurst()` in
+  `components/ui/heart-burst.ts` (canvas-confetti hearts; flame milestone,
+  capsule unsealed, board win, quiz result). Both respect reduced motion.
 - **Media:** private Storage bucket `media`, keys `{space_id}/{owner_id}/…`, served
   via short-lived signed URLs. Storage RLS mirrors table RLS.
 

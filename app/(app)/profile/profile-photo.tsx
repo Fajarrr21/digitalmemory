@@ -113,12 +113,12 @@ export function ProfilePhoto({
         onChange={(e) => pick(e.target.files?.[0] ?? null)}
       />
 
-      <div className="flex items-center gap-3 text-xs">
+      <div className="flex items-center gap-1 text-sm">
         <button
           type="button"
           onClick={() => input.current?.click()}
           disabled={working}
-          className="text-accent-ink hover:underline disabled:opacity-50"
+          className="inline-flex min-h-11 items-center rounded-full px-3 text-accent-ink hover:bg-blush/30 disabled:opacity-50"
         >
           {working ? "menyimpan…" : avatarUrl ? "ganti foto" : "tambah foto"}
         </button>
@@ -127,7 +127,7 @@ export function ProfilePhoto({
             type="button"
             onClick={remove}
             disabled={working}
-            className="text-ink-faint hover:text-danger disabled:opacity-50"
+            className="inline-flex min-h-11 items-center rounded-full px-3 text-ink-faint hover:text-danger disabled:opacity-50"
           >
             hapus
           </button>

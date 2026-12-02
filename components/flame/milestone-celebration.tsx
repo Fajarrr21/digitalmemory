@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Button } from "@/components/ui/button";
+import { heartBurst } from "@/components/ui/heart-burst";
 import { Flame } from "@/components/flame/flame";
 import { MILESTONES, type Milestone } from "@/app/(app)/flame/flame-config";
 import { shareFlameCard } from "@/app/(app)/flame/share-flame-card";
@@ -40,7 +41,10 @@ export function MilestoneCelebration({
       const fresh = MILESTONES.filter(
         (m) => m.day <= streak && localStorage.getItem(KEY(m.day)) !== "1",
       );
-      if (fresh.length > 0) setMilestone(fresh[fresh.length - 1]);
+      if (fresh.length > 0) {
+        setMilestone(fresh[fresh.length - 1]);
+        heartBurst();
+      }
     } catch {
       // no storage → no popup, never an error
     }
