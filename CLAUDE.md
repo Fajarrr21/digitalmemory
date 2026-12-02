@@ -742,9 +742,21 @@ migrations + setup.
   First to 30 = `winner`; the other gets a sweet `prize` from `PRIZES`
   (either may 🎲 swap, only the loser marks `prize_done`; polling continues
   until then).
-- Next (post-MVP, optional): Comfort Room, For You (special_messages), Night
-  Reflection, unlockables, offline AI letter drafting. Then
-  polish/a11y/perf pass and Vercel deploy.
+- **Bulan kita / monthsary (done, no DB/migration).** `/monthsary[?n=]` —
+  month N of "us", counted from `STARTED_ON` in `journey-config.ts` (month-end
+  clamped: 31 Jan → 28 Feb; pure + tested `lib/monthsary.ts`). Highlights =
+  the journey road's footprints inside the month (`getMonthRecap` in
+  `lib/journey/queries.ts`, same RLS/privacy as /journey) + plain counts
+  (flame days, letters, rated days, memories, watch, photos; zeros hidden).
+  ✏️ one hand-written line per month in `LINES` (page.tsx). Story share card
+  (`share-card.ts`, 1080×1920). Home: a big card on the day + 2 days after
+  (`CELEBRATE_DAYS`), a "Bulan kita" chip otherwise. Not in the nav.
+- **Quiz badges (Phase 3, partial, no DB).** `badgesFor` in
+  `lib/quiz/logic.ts` derives 8 badges from finished games on read; shown on
+  `/quiz`. Surprise questions + memory cards still not built.
+- Also built (Phase 6, `e672a85`): `/comfort` Comfort Room, `/for-you`,
+  `/reflect` Night Reflection; `/enough` You're Not Too Much.
+- Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.
   SEED_* still in .env.local — remove before sharing the repo.
