@@ -873,6 +873,30 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      devices: {
+        Row: {
+          id: string;
+          user_id: string;
+          space_id: string;
+          token_hash: string;
+          fcm_token: string | null;
+          label: string | null;
+          private_mode: boolean;
+          created_at: string;
+          last_seen_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          space_id: string;
+          token_hash: string;
+          fcm_token?: string | null;
+          label?: string | null;
+          private_mode?: boolean;
+        };
+        Update: { private_mode?: boolean; label?: string | null; fcm_token?: string | null; last_seen_at?: string | null };
+        Relationships: [];
+      };
       glimpses: {
         Row: {
           id: string;

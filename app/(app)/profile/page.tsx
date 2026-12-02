@@ -8,6 +8,8 @@ import { Flame } from "@/components/flame/flame";
 import { ProfilePhoto } from "./profile-photo";
 import { EditProfile } from "./edit-profile";
 import { listTakeovers } from "@/lib/takeover/queries";
+import { createClient } from "@/lib/supabase/server";
+import { Devices } from "./devices";
 
 export default async function ProfilePage() {
   const ctx = await getSpaceContext();
@@ -21,6 +23,12 @@ export default async function ProfilePage() {
     partner?.id ?? null,
     p.timezone,
   );
+
+  const { data: devicesData } = await (await createClient())
+    .from("devices")
+    .select("id, label, private_mode, created_at, last_seen_at")
+    .order("created_at", { ascending: false });
+  const devices = devicesData ?? [];
 
   const avatarUrl = p.avatar_path
     ? ((await signPaths([p.avatar_path]))[p.avatar_path] ?? null)
@@ -119,6 +127,16 @@ export default async function ProfilePage() {
         >
           hari-hari punya kamu ♡
         </Link>
+      ) : null}
+
+      {/* Sekilas widget: only phones that linked one show up here. */}
+      {devices.length > 0 ? (
+        <section className="flex flex-col gap-2">
+          <Eyebrow>widget di HP</Eyebrow>
+          <PaperCard>
+            <Devices devices={devices} />
+          </PaperCard>
+        </section>
       ) : null}
 
       <form action="/auth/sign-out" method="post" className="text-center">

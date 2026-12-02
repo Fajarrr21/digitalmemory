@@ -40,8 +40,10 @@ export async function getFlameData(
   userId: string,
   partnerId: string | null,
   timezone: string,
+  /** The widget reads with the service-role client (no cookie there). */
+  client?: Awaited<ReturnType<typeof createClient>>,
 ): Promise<FlameData> {
-  const supabase = await createClient();
+  const supabase = client ?? (await createClient());
   const today = localDateISO(timezone);
 
   const [{ data: presence }, { data: recoveries }] = await Promise.all([

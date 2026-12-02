@@ -4,4 +4,5 @@
     <string name="title_activity_main">our little universe</string>
     <string name="package_name">com.fajar.littleuniverse</string>
     <string name="custom_url_scheme">com.fajar.littleuniverse</string>
+    <string name="widget_description">Sekilas dari pasanganmu ♡</string>
 </resources>

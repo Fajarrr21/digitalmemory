@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Flame } from "@/components/flame/flame";
 import { markGlimpseSeen } from "@/app/(app)/glimpse/actions";
+import { refreshWidget } from "@/lib/native-widget";
 
 /**
  * Sekilas: a new photo from your partner pops up full screen ONCE, as a
@@ -40,7 +41,7 @@ export function GlimpseArrival({
 
   function close() {
     setOpen(false);
-    void markGlimpseSeen(id);
+    void markGlimpseSeen(id).then(refreshWidget);
   }
 
   return (

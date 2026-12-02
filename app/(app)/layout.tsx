@@ -18,6 +18,7 @@ import { TakeoverLayer } from "@/components/takeover/takeover-layer";
 import { getNewestUnseenGlimpse } from "@/lib/glimpse/queries";
 import { getFlameData, recordPresence } from "@/lib/flame";
 import { GlimpseArrival } from "@/components/glimpse/glimpse-arrival";
+import { WidgetLink } from "@/components/native/widget-link";
 
 export default async function AppLayout({
   children,
@@ -106,6 +107,7 @@ export default async function AppLayout({
               intro={today!.isKeeper}
             />
           ) : null}
+          <WidgetLink />
           {glimpse?.url ? (
             <GlimpseArrival
               key={glimpse.id}

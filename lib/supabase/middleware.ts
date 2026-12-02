@@ -8,7 +8,7 @@ import type { Database } from "@/lib/supabase/database.types";
  * — it guards itself with CRON_SECRET — but it must never be bounced to the
  * sign-in page, since the scheduler has no session to offer.
  */
-const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/api/csp-report", "/vendor", "/_next", "/favicon"];
+const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/api/csp-report", "/api/widget", "/vendor", "/_next", "/favicon"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(p));
