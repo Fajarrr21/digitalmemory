@@ -821,6 +821,55 @@ migrations + setup.
   kamu" (read-only), linked from /profile only once one exists. Entry for the
   author: /adore/studio. Integration test: `node --env-file=.env.local
   scripts/test-takeover.mjs`.
+- **Android app shell (Capacitor 9, `android/`).** A thin native shell whose
+  WebView loads the LIVE site (`capacitor.config.ts` `server.url`), so every
+  Vercel deploy reaches the app — no static export. appId
+  `com.fajar.littleuniverse`. Never build locally (8 GB laptop, no Android
+  Studio/emulator): `.github/workflows/android.yml` builds + signs the release
+  APK (push to main touching `android/**`, or "Run workflow"; download the
+  artifact). `MainActivity.java` only grants camera/mic to our own origin and
+  opens a widget/notification tap's path (`/glimpse`). In-app share/download
+  goes through `lib/native-share.ts`. Native code is plain **Java** (no Kotlin
+  toolchain). Secrets live ONLY in GitHub Secrets / Vercel env (never git):
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`, `GOOGLE_SERVICES_JSON_BASE64` (GitHub);
+  `FIREBASE_SERVICE_ACCOUNT` (Vercel, server-only). The keystore + its password
+  file sit in the user's home folder — losing them means the app can't be
+  updated in place.
+- **Sekilas (migrations 0033 + 0034).** Send a photo that pops up on your
+  partner's screen + home-screen widget (Locket-style) with our flame streak.
+  Web (browser AND app): `/glimpse` — 📸 camera (`capture`) / 🖼️ gallery,
+  client compress, caption ≤80, upload first then row (failed save takes the
+  file back); history grid per day; sender may "tarik" (delete) own. `glimpses`
+  RLS: insert only AS yourself TO your partner from `{space}/{you}/glimpse/`
+  (also a table check), both read, no UPDATE — recipient marks seen via
+  security-definer `glimpse_seen` (also clears older unseen). A new unseen one
+  pops up full screen ONCE from the authed layout (`GlimpseArrival`: polaroid
+  + flame, reduced-motion safe). Home card + 🔔 notice. Pure + tested
+  `lib/glimpse/logic.ts`; RLS test `scripts/test-glimpse.mjs`.
+  **Widget** (`GlimpseWidget` AppWidgetProvider + `WidgetWorker`, 2×2
+  resizable): runs outside the WebView, so it authenticates with a **device
+  token** — `devices` (0034, owner-only RLS, token stored as SHA-256 hash only,
+  client may only change `private_mode`/`label`). The signed-in page in the app
+  (`components/native/widget-link.tsx` → `lib/native-widget.ts`) POSTs
+  `/api/device` (same-origin + session; ≤3 devices/user) and hands the token to
+  the `WidgetBridge` plugin, which keeps it in EncryptedSharedPreferences.
+  `GET /api/widget` (Bearer, public path in the proxy, 5s rate limit) returns
+  only: partner name, streak, private mode, newest photo FROM the partner
+  (10-min signed URL), caption, time. WorkManager refreshes ~every 30 min.
+  Private mode (per device, /profile → "widget di HP") blurs the photo
+  ALWAYS. "Lepas perangkat ini" and Sign out delete the device row → the widget
+  gets 401 and clears itself. RLS test `scripts/test-devices.mjs`.
+  **Push** (FCM HTTP v1, `lib/notify/glimpse.ts` + pure `fcm-logic.ts`): JWT
+  signed with `node:crypto`, no firebase-admin; after a send, a DATA-only
+  message (`type: glimpse`, no photo URL through Google) goes to the partner's
+  devices; `PushService` refreshes the widget via `/api/widget` and shows a
+  BigPicture notification (no photo in private mode). Phone registers its FCM
+  token at `POST /api/widget/fcm` (Bearer device token). Dead tokens are
+  nulled. Opt-out `notif_prefs.glimpse_push` (/profile). Android 13+
+  permission is asked only after "Boleh ♡" on `/glimpse` (`PushPrompt`).
+  Without `GOOGLE_SERVICES_JSON_BASE64` the APK still builds, just without
+  push. No WhatsApp, no AI anywhere in Sekilas.
 - **Security headers + CSP.** `proxy.ts` builds the CSP per request
   (`lib/csp.ts` + test): fresh nonce (`makeNonce`) passed to the app as
   `x-nonce` + the CSP request header — Next stamps its own scripts, the root
