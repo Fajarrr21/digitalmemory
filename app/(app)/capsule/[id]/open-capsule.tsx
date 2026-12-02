@@ -20,12 +20,21 @@ export function OpenCapsule({ id, opened, children }: { id: string; opened: bool
   const key = `capsule:seen:${id}`;
 
   useEffect(() => {
-    if (opened && !localStorage.getItem(key)) {
+    if (!opened || reduce) return;
+    let fresh = false;
+    try {
+      fresh = !localStorage.getItem(key);
       localStorage.setItem(key, "1");
-      setUnsealing(true);
-      const t = setTimeout(() => setUnsealing(false), reduce ? 0 : 2400);
-      return () => clearTimeout(t);
+    } catch {
+      // no storage → no unsealing moment, never an error
     }
+    if (!fresh) return;
+    const on = setTimeout(() => setUnsealing(true), 0);
+    const off = setTimeout(() => setUnsealing(false), 2400);
+    return () => {
+      clearTimeout(on);
+      clearTimeout(off);
+    };
   }, [opened, key, reduce]);
 
   if (!opened) {

@@ -756,6 +756,25 @@ migrations + setup.
   `/quiz`. Surprise questions + memory cards still not built.
 - Also built (Phase 6, `e672a85`): `/comfort` Comfort Room, `/for-you`,
   `/reflect` Night Reflection; `/enough` You're Not Too Much.
+- **Keepsakes (migration 0031 — run it in the SQL editor).**
+  **💭 Ingat ini?** (no DB): Home card resurfacing one old journey footprint
+  (`pickRemember` in `lib/journey/logic.ts`, tested: never the last 7 days,
+  same day-of-month first, stable per day). **🕰️ Kapsul Waktu** `/capsule`
+  + `/capsule/[id]`: either member makes a capsule with an open date (default
+  ✏️ 2027-11-01 in `new-capsule.tsx`); both add notes/wishes + optional
+  photo/voice (`{space}/{author}/capsule/…`, uploaded first, taken back if the
+  row fails). RLS: before opening you read ONLY your own items;
+  `capsule_counts()` reveals just how many; `capsule_open()` refuses before
+  the date (caller's timezone) and then seals it — no add/remove after. No
+  capsule delete. One-time unsealing animation per device (localStorage).
+  Home: a chip, plus a card when one is ready. **👀 Dua Sisi** on `/us`:
+  `memory_sides` — your version of a memory; the partner's side is readable
+  only once you've written yours (RLS via `has_memory_side()`),
+  `memory_side_authors()` shows that they wrote one. **📖 Buku Kita** `/book`
+  (no DB): cover + one printed page per month (memories with both sides,
+  readable letters; sealed-for-you stay out) → browser print / save as PDF;
+  print CSS in `globals.css` forces the light palette, app chrome is
+  `print:hidden` in the authed layout. Linked from `/us`. Nothing notifies.
 - Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.

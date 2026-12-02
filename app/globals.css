@@ -161,3 +161,29 @@ body::before {
     transform: scaleY(1);
   }
 }
+
+/* Printing (Buku Kita → PDF): always the light palette, no grain, page breaks. */
+@media print {
+  html:root,
+  html:root[data-theme="dark"],
+  html:root:not([data-theme="light"]) {
+    --ground: #ffffff;
+    --paper: #ffffff;
+    --paper-2: #fbf2e6;
+    --ink: #403a36;
+    --ink-soft: #6f6862;
+    --ink-faint: #9c9089;
+    --accent-ink: #b76a74;
+    --rule: #e7d8c6;
+    --rule-soft: #efe3d4;
+  }
+  body::before {
+    display: none;
+  }
+  .book-page {
+    break-after: page;
+  }
+  .book-page img {
+    break-inside: avoid;
+  }
+}

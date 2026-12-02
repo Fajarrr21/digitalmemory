@@ -46,10 +46,12 @@ export default async function AppLayout({
 
   return (
     <div className="relative z-10 flex min-h-dvh">
-      <SideRail />
+      <div className="contents print:hidden">
+        <SideRail />
+      </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-4 px-5 pt-6 pb-2 md:px-10 md:pt-8">
+        <header className="flex items-center print:hidden justify-between gap-4 px-5 pt-6 pb-2 md:px-10 md:pt-8">
           <p className="font-display text-xl font-medium text-ink text-balance md:text-2xl">
             {hello}
           </p>
@@ -86,13 +88,15 @@ export default async function AppLayout({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-28 md:px-10 md:pb-16">
+        <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-28 md:px-10 md:pb-16 print:max-w-none print:p-0">
           {children}
         </main>
       </div>
 
-      <BottomNav />
-      <ComfortButton />
+      <div className="contents print:hidden">
+        <BottomNav />
+        <ComfortButton />
+      </div>
     </div>
   );
 }
