@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/media";
 import { getFlameData } from "@/lib/flame";
-import { localDateISO } from "@/lib/date";
+import { localDateISO, zonedDateTimeToUTC } from "@/lib/date";
 import { MILESTONES } from "@/app/(app)/flame/flame-config";
 import type { JourneyStop } from "@/lib/supabase/database.types";
 import {
@@ -549,5 +549,80 @@ export async function getJourneyGlance(v: Viewer, startedOn: string) {
     today: collected.today,
     road,
     days: daysTogether(startDate, collected.today),
+  };
+}
+
+export type MonthRecap = {
+  /** Everything from the road that happened inside the month, oldest first. */
+  highlights: Footprint[];
+  counts: {
+    letters: number;
+    ratings: number;
+    memories: number;
+    watch: number;
+    photos: number;
+    flameDays: number;
+  };
+};
+
+/**
+ * One month of "us" — `[from, to)` as plain local dates. Highlights come from
+ * the same road as /journey (so the same privacy rules hold); the numbers are
+ * plain counts of the month, both of you together, RLS-filtered like the road.
+ */
+export async function getMonthRecap(v: Viewer, from: string, to: string): Promise<MonthRecap> {
+  const supabase = await createClient();
+  const fromTs = zonedDateTimeToUTC(from, "00:00", v.timezone);
+  const toTs = zonedDateTimeToUTC(to, "00:00", v.timezone);
+  const n = (r: { count: number | null }) => r.count ?? 0;
+
+  const [collected, letters, ratings, memories, watch, photos, flame] = await Promise.all([
+    collect(v, true),
+    supabase
+      .from("direct_letters")
+      .select("id", { count: "exact", head: true })
+      .eq("space_id", v.spaceId)
+      .gte("created_at", fromTs)
+      .lt("created_at", toTs),
+    supabase
+      .from("daily_ratings")
+      .select("id", { count: "exact", head: true })
+      .eq("space_id", v.spaceId)
+      .gte("rating_date", from)
+      .lt("rating_date", to),
+    supabase
+      .from("our_memories")
+      .select("id", { count: "exact", head: true })
+      .eq("space_id", v.spaceId)
+      .gte("memory_date", from)
+      .lt("memory_date", to),
+    supabase
+      .from("watch_memories")
+      .select("id", { count: "exact", head: true })
+      .eq("space_id", v.spaceId)
+      .gte("watched_date", from)
+      .lt("watched_date", to),
+    supabase
+      .from("media")
+      .select("id", { count: "exact", head: true })
+      .eq("space_id", v.spaceId)
+      .in("type", ["image", "video"])
+      .gte("created_at", fromTs)
+      .lt("created_at", toTs),
+    getFlameData(v.spaceId, v.userId, v.partnerId, v.timezone),
+  ]);
+
+  return {
+    highlights: collected.candidates
+      .filter((f) => f.kind !== "start" && f.date >= from && f.date < to)
+      .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+    counts: {
+      letters: n(letters),
+      ratings: n(ratings),
+      memories: n(memories),
+      watch: n(watch),
+      photos: n(photos),
+      flameDays: flame.flameDays.filter((d) => d >= from && d < to).length,
+    },
   };
 }

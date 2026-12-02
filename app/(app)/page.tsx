@@ -23,6 +23,7 @@ import { getJourneyGlance } from "@/lib/journey/queries";
 import { footprintsSince } from "@/lib/journey/logic";
 import { KIND_META, STARTED_ON } from "./journey/journey-config";
 import { addDaysISO } from "@/lib/date";
+import { CELEBRATE_DAYS, monthsLabel, monthsaryState } from "@/lib/monthsary";
 import { createClient } from "@/lib/supabase/server";
 import { PaperCard } from "@/components/ui/paper-card";
 import { Eyebrow } from "@/components/ui/eyebrow";
@@ -163,6 +164,11 @@ export default async function HomePage() {
   );
   const journeyTip = journey.road.slice(-7).map((f) => KIND_META[f.kind].emoji);
   const newThisWeek = footprintsSince(journey.road, addDaysISO(today, -6)).length;
+
+  // Bulan kita: a big card on the monthsary and the two days after, a chip otherwise.
+  const monthsary = /^\d{4}-\d{2}-\d{2}$/.test(STARTED_ON) ? monthsaryState(STARTED_ON, today) : null;
+  const celebrating =
+    !!monthsary && monthsary.daysSince !== null && monthsary.daysSince < CELEBRATE_DAYS;
 
   const isEvening = ["evening", "night"].includes(daypart(localHour(ctx.profile.timezone)));
   const unopenedForYou =
@@ -536,6 +542,19 @@ export default async function HomePage() {
         </PaperCard>
       </Link>
 
+      {/* ♡ Bulan kita — the monthsary, only around the day itself */}
+      {celebrating && monthsary ? (
+        <Link href="/monthsary" className="group block">
+          <PaperCard className="relative overflow-hidden bg-gradient-to-br from-accent/25 to-paper transition group-hover:-translate-y-0.5">
+            <Eyebrow>♡ {monthsary.daysSince === 0 ? "hari ini" : "baru saja"}</Eyebrow>
+            <p className="mt-3 font-display text-2xl font-medium text-ink">
+              {monthsLabel(monthsary.months)} kita. ♡
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">Lihat bulan kita kemarin seperti apa →</p>
+          </PaperCard>
+        </Link>
+      ) : null}
+
       {/* 🌙 Sejauh Ini, Kita — the road we've walked, growing by itself */}
       <Link href="/journey" className="group block">
         <PaperCard className="relative overflow-hidden bg-gradient-to-br from-[#2a2238]/10 to-paper transition group-hover:-translate-y-0.5">
@@ -585,6 +604,15 @@ export default async function HomePage() {
             <span className="text-ink-faint">♡</span>
           )}
         </Link>
+        {monthsary && monthsary.months > 0 && !celebrating ? (
+          <Link
+            href="/monthsary"
+            className="flex flex-1 items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-sm transition hover:border-accent-ink/40"
+          >
+            <span className="text-ink">Bulan kita</span>
+            <span className="text-ink-faint">{monthsLabel(monthsary.months)} ♡</span>
+          </Link>
+        ) : null}
         {showReflect ? (
           <Link
             href="/reflect"
