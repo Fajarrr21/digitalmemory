@@ -104,6 +104,5 @@ try {
   expect(aDel?.length === 1, "pemilik bisa melepas.", "pemilik gagal melepas!");
 } finally {
   if (created.length) await admin.from("devices").delete().in("id", created);
-  console.log("
-Data test dibersihkan.");
+  console.log("\nData test dibersihkan.");
 }
