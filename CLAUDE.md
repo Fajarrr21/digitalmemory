@@ -779,6 +779,25 @@ migrations + setup.
   readable letters; sealed-for-you stay out) → browser print / save as PDF;
   print CSS in `globals.css` forces the light palette, app chrome is
   `print:hidden` in the authed layout. Linked from `/us`. Nothing notifies.
+- **/us as a memory journal (no migration).** `/us`: opening (real counts,
+  zeros hidden, + add → `#add` composer, Buku Kita / Kapsul links) → **kenangan
+  pilihan** (`is_featured`, ONE per space enforced in `setFeaturedMemory`:
+  clear then set) → **Little Pieces of Us** (`memory-gallery.tsx`, CSS grid
+  `grid-flow-dense`, card shape from content via `cardShape`: multi = 2×2
+  collage, single = 2 rows, text = paper; 👀 when a side exists; client-side
+  search + newest/oldest) → **The Story Continues** (year → month, zig-zag
+  centre line on desktop, one column on phone, "someday / undated" last) →
+  watch strip → composer → closing lines. Desktop breaks out of the shared
+  2xl `<main>` column (wrapper width/translate on `/us` only). Photos are
+  always `object-cover` in fixed frames (`memory-thumb.tsx`). Detail
+  `/us/[id]`: photo grid + lightbox (`memory-photos.tsx`), story at 65ch,
+  Dua Sisi lives here now, prev/next in timeline order, ☆ feature / ✏️ edit /
+  delete (`memory-detail-actions.tsx`). Edit = `updateMemory` (zod, RLS 0007
+  lets both members edit, new media must be in your own folder, cap
+  `MAX_FILES_PER_ACTIVITY`) + `removeMemoryMedia` (admin client, space-checked,
+  like `deleteMemory`). Upload path shared by composer + editor:
+  `us/upload-media.ts`. Pure + tested: `lib/us/logic.ts` (`groupByYearMonth`,
+  `neighbors`, `chronological`, `filterSort`, `memoryStats`, `cardShape`).
 - Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.

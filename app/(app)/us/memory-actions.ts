@@ -131,3 +131,122 @@ export async function saveMemorySide(memoryId: string, body: string): Promise<Me
   revalidatePath("/us");
   return { ok: true };
 }
+
+const UpdateMemorySchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().trim().min(1, "Kasih judul dulu ya.").max(160),
+  description: z.string().trim().max(4000).optional(),
+  memory_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("")),
+  media: z.array(MediaMetaSchema).max(MAX_FILES_PER_ACTIVITY).default([]),
+});
+
+export type UpdateMemoryInput = z.input<typeof UpdateMemorySchema>;
+
+/** Edit words/date and attach new media. Both members may edit (RLS 0007). */
+export async function updateMemory(input: UpdateMemoryInput): Promise<MemoryResult> {
+  const ctx = await getSpaceContext();
+  if (!ctx) return { error: "Sesi kamu habis. Masuk lagi ya." };
+
+  const parsed = UpdateMemorySchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Coba cek lagi isinya." };
+  const data = parsed.data;
+
+  const prefix = `${ctx.spaceId}/${ctx.userId}/`;
+  if (data.media.some((m) => !m.storage_path.startsWith(prefix))) {
+    return { error: "Ada berkas yang tidak sah." };
+  }
+
+  const supabase = await createClient();
+  const { count: existing } = await supabase
+    .from("media")
+    .select("id", { count: "exact", head: true })
+    .eq("memory_id", data.id);
+  if ((existing ?? 0) + data.media.length > MAX_FILES_PER_ACTIVITY) {
+    return { error: `Maksimal ${MAX_FILES_PER_ACTIVITY} foto/video per kenangan.` };
+  }
+
+  const { data: memory, error } = await supabase
+    .from("our_memories")
+    .update({
+      title: data.title,
+      description: data.description || null,
+      memory_date: data.memory_date ? data.memory_date : null,
+    })
+    .eq("id", data.id)
+    .eq("space_id", ctx.spaceId)
+    .select("id")
+    .maybeSingle();
+  if (error || !memory) return { error: "Gagal menyimpan perubahan. Coba lagi ya. ♡" };
+
+  if (data.media.length > 0) {
+    const { error: mErr } = await supabase.from("media").insert(
+      data.media.map((m) => ({
+        space_id: ctx.spaceId,
+        owner_id: ctx.userId,
+        memory_id: memory.id,
+        type: m.type,
+        storage_path: m.storage_path,
+        mime: m.mime,
+        size_bytes: m.size_bytes,
+        width: m.width ?? null,
+        height: m.height ?? null,
+        duration: m.duration ?? null,
+      })),
+    );
+    if (mErr) return { error: "Perubahan tersimpan, tapi ada media yang gagal." };
+  }
+
+  revalidatePath("/us");
+  revalidatePath(`/us/${memory.id}`);
+  return { ok: true, id: memory.id };
+}
+
+/** Remove one photo/video from a memory. Admin client, same as deleteMemory,
+ *  so either of you can take out the partner's file too. */
+export async function removeMemoryMedia(mediaId: string): Promise<{ ok: boolean }> {
+  const ctx = await getSpaceContext();
+  if (!ctx || !z.string().uuid().safeParse(mediaId).success) return { ok: false };
+
+  const admin = createAdminClient();
+  const { data: media } = await admin
+    .from("media")
+    .select("id, space_id, memory_id, storage_path")
+    .eq("id", mediaId)
+    .maybeSingle();
+  if (!media || media.space_id !== ctx.spaceId || !media.memory_id) return { ok: false };
+
+  const { error } = await admin.from("media").delete().eq("id", mediaId);
+  if (error) return { ok: false };
+  await admin.storage.from("media").remove([media.storage_path]);
+
+  revalidatePath("/us");
+  revalidatePath(`/us/${media.memory_id}`);
+  return { ok: true };
+}
+
+/** The one featured memory per space: choosing one releases the old. `null` clears it. */
+export async function setFeaturedMemory(memoryId: string | null): Promise<{ ok: boolean }> {
+  const ctx = await getSpaceContext();
+  if (!ctx) return { ok: false };
+  if (memoryId !== null && !z.string().uuid().safeParse(memoryId).success) return { ok: false };
+
+  const supabase = await createClient();
+  const { error: clearErr } = await supabase
+    .from("our_memories")
+    .update({ is_featured: false })
+    .eq("space_id", ctx.spaceId)
+    .eq("is_featured", true);
+  if (clearErr) return { ok: false };
+
+  if (memoryId) {
+    const { error } = await supabase
+      .from("our_memories")
+      .update({ is_featured: true })
+      .eq("id", memoryId)
+      .eq("space_id", ctx.spaceId);
+    if (error) return { ok: false };
+    revalidatePath(`/us/${memoryId}`);
+  }
+  revalidatePath("/us");
+  return { ok: true };
+}

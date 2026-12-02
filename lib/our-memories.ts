@@ -9,7 +9,7 @@ export type OurMemory = {
   description: string | null;
   memory_date: string | null;
   is_featured: boolean;
-  media: MemoryMedia[];
+  media: (MemoryMedia & { ownerId: string })[];
 };
 
 /** The relationship trail, chronological (dated first in order, undated last). */
@@ -28,15 +28,16 @@ export async function getOurMemories(spaceId: string): Promise<OurMemory[]> {
   const ids = memories.map((m) => m.id);
   const { data: media } = await supabase
     .from("media")
-    .select("id, memory_id, type, storage_path, alt_text")
+    .select("id, memory_id, owner_id, type, storage_path, alt_text")
+    .order("created_at", { ascending: true })
     .in("memory_id", ids);
 
   const urls = await signPaths((media ?? []).map((m) => m.storage_path));
-  const byMemory = new Map<string, MemoryMedia[]>();
+  const byMemory = new Map<string, OurMemory["media"]>();
   for (const m of media ?? []) {
     if (!m.memory_id) continue;
     const list = byMemory.get(m.memory_id) ?? [];
-    list.push({ id: m.id, type: m.type, url: urls[m.storage_path] ?? null, alt: m.alt_text });
+    list.push({ id: m.id, type: m.type, url: urls[m.storage_path] ?? null, alt: m.alt_text, ownerId: m.owner_id });
     byMemory.set(m.memory_id, list);
   }
 

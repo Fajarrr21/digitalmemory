@@ -2,33 +2,13 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import imageCompression from "browser-image-compression";
-import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { createMemory } from "./memory-actions";
-import {
-  ACCEPT_ATTR,
-  MAX_FILES_PER_ACTIVITY,
-  extFromMime,
-  validateFile,
-  type MediaKind,
-} from "@/lib/media-config";
-
-type Picked = { id: string; file: File; kind: MediaKind; previewUrl: string };
+import { ACCEPT_ATTR, MAX_FILES_PER_ACTIVITY, validateFile } from "@/lib/media-config";
+import { uploadMemoryMedia, type PickedMedia as Picked } from "./upload-media";
 
 const fieldClass =
   "w-full rounded-xl border border-rule bg-ground px-3.5 py-2.5 text-ink placeholder:text-ink-faint outline-none transition focus:border-accent-ink/50";
-
-async function readImageDims(file: Blob) {
-  try {
-    const bmp = await createImageBitmap(file);
-    const d = { width: bmp.width, height: bmp.height };
-    bmp.close();
-    return d;
-  } catch {
-    return null;
-  }
-}
 
 export function MemoryComposer({ spaceId, ownerId }: { spaceId: string; ownerId: string }) {
   const router = useRouter();
@@ -88,29 +68,10 @@ export function MemoryComposer({ spaceId, ownerId }: { spaceId: string; ownerId:
     setError(null);
     setProgress({ done: 0, total: items.length });
 
-    const supabase = createClient();
-    const group = crypto.randomUUID();
-    const metas = [];
     try {
-      for (let i = 0; i < items.length; i++) {
-        const it = items[i];
-        let toUpload: Blob = it.file;
-        let width: number | null = null;
-        let height: number | null = null;
-        if (it.kind === "image") {
-          toUpload = await imageCompression(it.file, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
-          const d = await readImageDims(toUpload);
-          width = d?.width ?? null;
-          height = d?.height ?? null;
-        }
-        const path = `${spaceId}/${ownerId}/${group}/${crypto.randomUUID()}.${extFromMime(it.file.type)}`;
-        const { error: upErr } = await supabase.storage
-          .from("media")
-          .upload(path, toUpload, { contentType: it.file.type, upsert: false });
-        if (upErr) throw new Error(upErr.message);
-        metas.push({ storage_path: path, type: it.kind, mime: it.file.type, size_bytes: toUpload.size, width, height, duration: null });
-        setProgress({ done: i + 1, total: items.length });
-      }
+      const metas = await uploadMemoryMedia(items, spaceId, ownerId, (done) =>
+        setProgress({ done, total: items.length }),
+      );
 
       const res = await createMemory({
         title: title.trim(),
@@ -134,7 +95,7 @@ export function MemoryComposer({ spaceId, ownerId }: { spaceId: string; ownerId:
 
   if (!open) {
     return (
-      <Button variant="soft" onClick={() => setOpen(true)} className="w-full">
+      <Button variant="soft" onClick={() => setOpen(true)} className="w-full" id="add-memory">
         + Tambah kenangan kita
       </Button>
     );
@@ -167,7 +128,7 @@ export function MemoryComposer({ spaceId, ownerId }: { spaceId: string; ownerId:
                 ) : (
                   <video src={it.previewUrl} className="h-full w-full object-cover" muted playsInline preload="metadata" />
                 )}
-                <button type="button" onClick={() => removeItem(it.id)} className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full opacity-0 transition group-hover:opacity-100" style={{ background: "rgba(64,58,54,0.75)", color: "#fff" }} aria-label="Hapus media">✕</button>
+                <button type="button" onClick={() => removeItem(it.id)} className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full transition sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100" style={{ background: "rgba(64,58,54,0.75)", color: "#fff" }} aria-label="Hapus media">✕</button>
               </div>
             ))}
           </div>
