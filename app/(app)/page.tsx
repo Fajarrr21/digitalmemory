@@ -20,7 +20,7 @@ import { countAdoreUnopened } from "@/lib/adore/queries";
 import { getMoonData, getPartnerMoon, isCareActive } from "@/lib/moon/queries";
 import { WATCH_INVITATION } from "./watch/watch-config";
 import { getJourneyGlance } from "@/lib/journey/queries";
-import { footprintsSince } from "@/lib/journey/logic";
+import { footprintsSince, daysTogether, pickRemember } from "@/lib/journey/logic";
 import { KIND_META, STARTED_ON } from "./journey/journey-config";
 import { addDaysISO } from "@/lib/date";
 import { CELEBRATE_DAYS, monthsLabel, monthsaryState } from "@/lib/monthsary";
@@ -164,6 +164,9 @@ export default async function HomePage() {
   );
   const journeyTip = journey.road.slice(-7).map((f) => KIND_META[f.kind].emoji);
   const newThisWeek = footprintsSince(journey.road, addDaysISO(today, -6)).length;
+
+  // Ingat ini?: one old footprint resurfaces, the same one all day.
+  const remember = pickRemember(journey.road, today);
 
   // Bulan kita: a big card on the monthsary and the two days after, a chip otherwise.
   const monthsary = /^\d{4}-\d{2}-\d{2}$/.test(STARTED_ON) ? monthsaryState(STARTED_ON, today) : null;
@@ -541,6 +544,24 @@ export default async function HomePage() {
           </span>
         </PaperCard>
       </Link>
+
+      {/* 💭 Ingat ini? — one little thing from before, resurfaced */}
+      {remember ? (
+        <Link href={remember.href ?? "/journey"} className="group block">
+          <PaperCard className="relative overflow-hidden transition group-hover:-translate-y-0.5">
+            <Eyebrow>
+              💭 ingat ini? · {remember.date.slice(8) === today.slice(8) ? "hari ini, " : ""}
+              {daysTogether(remember.date, today) - 1} hari lalu
+            </Eyebrow>
+            <p className="mt-3 font-display text-lg font-medium text-ink">
+              <span aria-hidden>{KIND_META[remember.kind].emoji} </span>
+              {remember.label ||
+                (remember.first ? KIND_META[remember.kind].firstTitle : KIND_META[remember.kind].title)}
+            </p>
+            <p className="mt-1 text-sm text-ink-soft">{KIND_META[remember.kind].caption}</p>
+          </PaperCard>
+        </Link>
+      ) : null}
 
       {/* ♡ Bulan kita — the monthsary, only around the day itself */}
       {celebrating && monthsary ? (

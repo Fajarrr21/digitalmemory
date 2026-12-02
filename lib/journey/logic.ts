@@ -227,3 +227,22 @@ export function journeyStats(counts: Partial<Record<JourneyStatKey, number>>): J
     .map((key) => ({ key, value: Math.max(0, Math.floor(counts[key] ?? 0)) }))
     .filter((s) => s.value > 0);
 }
+
+/**
+ * "Ingat ini?" — one footprint from the past to resurface on Home. Stable for
+ * the whole day (seeded by `today`), never from the last week, and an exact
+ * "N months ago today" match wins over a random pick. Null if nothing is old
+ * enough yet.
+ */
+export function pickRemember(road: Footprint[], today: string): Footprint | null {
+  const weekAgo = new Date(`${today}T12:00:00Z`);
+  weekAgo.setUTCDate(weekAgo.getUTCDate() - 7);
+  const cutoff = weekAgo.toISOString().slice(0, 10);
+  const pool = road.filter((f) => f.kind !== "start" && f.date <= cutoff);
+  if (pool.length === 0) return null;
+  const sameDay = pool.filter((f) => f.date.slice(8) === today.slice(8));
+  const from = sameDay.length > 0 ? sameDay : pool;
+  let h = 0;
+  for (const c of today) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return from[h % from.length];
+}

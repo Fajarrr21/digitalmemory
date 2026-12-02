@@ -6,6 +6,7 @@ import {
   footprintsSince,
   groupLetters,
   journeyStats,
+  pickRemember,
   type Footprint,
 } from "./logic";
 
@@ -169,5 +170,20 @@ describe("journeyStats", () => {
   });
   it("never shows a negative or fractional number", () => {
     expect(journeyStats({ days: -3, letters: 2.7 })).toEqual([{ key: "letters", value: 2 }]);
+  });
+});
+
+describe("pickRemember", () => {
+  const fp = (id: string, date: string): Footprint => ({ id, kind: "letter", date, label: id, byId: null, href: null });
+
+  it("nothing recent or empty", () => {
+    expect(pickRemember([], "2026-12-02")).toBeNull();
+    expect(pickRemember([fp("a", "2026-11-30")], "2026-12-02")).toBeNull();
+  });
+
+  it("prefers the same day of an earlier month, stable per day", () => {
+    const road = [fp("a", "2026-11-02"), fp("b", "2026-11-05"), fp("c", "2026-11-10")];
+    expect(pickRemember(road, "2026-12-02")?.id).toBe("a");
+    expect(pickRemember(road, "2026-12-20")).toEqual(pickRemember(road, "2026-12-20"));
   });
 });
