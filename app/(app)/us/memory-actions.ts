@@ -106,3 +106,28 @@ export async function deleteMemory(memoryId: string): Promise<{ ok: boolean }> {
   revalidatePath("/us");
   return { ok: true };
 }
+
+/** Dua Sisi: your own version of a memory ('' takes it back). RLS keeps it yours. */
+export async function saveMemorySide(memoryId: string, body: string): Promise<MemoryResult> {
+  const ctx = await getSpaceContext();
+  if (!ctx) return { error: "Kamu belum masuk." };
+  const text = body.trim();
+  if (text.length > 3000) return { error: "Kepanjangan sedikit (maks 3000 huruf)." };
+  if (!z.string().uuid().safeParse(memoryId).success) return { error: "Kenangannya nggak dikenal." };
+  const supabase = await createClient();
+  const { error } = text
+    ? await supabase.from("memory_sides").upsert(
+        {
+          memory_id: memoryId,
+          space_id: ctx.spaceId,
+          author_id: ctx.userId,
+          body: text,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "memory_id,author_id" },
+      )
+    : await supabase.from("memory_sides").delete().eq("memory_id", memoryId).eq("author_id", ctx.userId);
+  if (error) return { error: "Gagal menyimpan versimu. Coba lagi ya." };
+  revalidatePath("/us");
+  return { ok: true };
+}

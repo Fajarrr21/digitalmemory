@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getSpaceContext } from "@/lib/auth";
+import { getPartner, getSpaceContext } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
 import { getOurMemories } from "@/lib/our-memories";
 import { getWatchMemories } from "@/lib/watch/queries";
 import { formatDateLabel } from "@/lib/date";
@@ -7,15 +8,26 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { PaperCard } from "@/components/ui/paper-card";
 import { MemoryComposer } from "./memory-composer";
 import { MemoryNode } from "./memory-node";
+import { MemorySides } from "./memory-sides";
 
 export default async function UsPage() {
   const ctx = await getSpaceContext();
   if (!ctx) return null;
 
-  const [memories, watched] = await Promise.all([
+  const supabase = await createClient();
+  const [memories, watched, partner, sides, authors] = await Promise.all([
     getOurMemories(ctx.spaceId),
     getWatchMemories(ctx.spaceId, 3),
+    getPartner(ctx.spaceId, ctx.userId),
+    // RLS: mine always; theirs only where I've written mine.
+    supabase.from("memory_sides").select("memory_id, author_id, body").eq("space_id", ctx.spaceId),
+    supabase.rpc("memory_side_authors", { p_space: ctx.spaceId }),
   ]);
+  const sidesReady = !sides.error; // false until migration 0031 is run
+  const sideOf = (memoryId: string, mine: boolean) =>
+    sides.data?.find((s) => s.memory_id === memoryId && (s.author_id === ctx.userId) === mine)?.body ?? null;
+  const theyWrote = (memoryId: string) =>
+    (authors.data ?? []).some((a) => a.memory_id === memoryId && a.author_id !== ctx.userId);
 
   return (
     <div className="flex flex-col gap-8">
@@ -52,6 +64,17 @@ export default async function UsPage() {
                 media={m.media}
                 canDelete
               />
+              {sidesReady && partner ? (
+                <div className="mt-2 flex flex-col">
+                  <MemorySides
+                    memoryId={m.id}
+                    mine={sideOf(m.id, true)}
+                    theirs={sideOf(m.id, false)}
+                    theyWrote={theyWrote(m.id)}
+                    partnerName={partner.name}
+                  />
+                </div>
+              ) : null}
             </li>
           ))}
 
