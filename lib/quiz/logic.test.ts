@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { QUESTIONS, QUIZ_SIZE } from "./config";
-import { drawPunishments, feedbackFor, optionsFor, randomOrder, scoreOf, sheetProblem, titleFor, winnerOf } from "./logic";
+import { badgesFor, drawPunishments, feedbackFor, optionsFor, randomOrder, scoreOf, sheetProblem, titleFor, winnerOf } from "./logic";
 
 const full = () => Array.from({ length: QUIZ_SIZE }, (_, i) => ({ a: `a${i}`, d: [`x${i}`, `y${i}`, `z${i}`] }));
 
@@ -48,5 +48,35 @@ describe("quiz logic", () => {
       const next = drawPunishments(first);
       next.forEach((p) => expect(first).not.toContain(p));
     }
+  });
+});
+
+describe("badgesFor", () => {
+  const earned = (g: { mine: number; theirs: number }[]) =>
+    badgesFor(g).filter((b) => b.earned).map((b) => b.title);
+
+  it("nothing before the first game", () => expect(earned([])).toEqual([]));
+
+  it("derives badges from history", () => {
+    const e = earned([
+      { mine: 10, theirs: 8 },
+      { mine: 16, theirs: 12 },
+      { mine: 25, theirs: 20 },
+    ]);
+    expect(e).toEqual(
+      expect.arrayContaining(["Langkah Pertama", "Pembaca Pikiran", "Kenal Luar Dalam", "Juara Bertahan", "Makin Kenal"]),
+    );
+    expect(e).not.toContain("Sehati");
+    expect(e).not.toContain("Ketagihan");
+  });
+
+  it("a loss breaks the win streak", () => {
+    const e = earned([
+      { mine: 10, theirs: 8 },
+      { mine: 10, theirs: 12 },
+      { mine: 10, theirs: 8 },
+      { mine: 10, theirs: 8 },
+    ]);
+    expect(e).not.toContain("Juara Bertahan");
   });
 });

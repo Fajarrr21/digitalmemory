@@ -6,7 +6,7 @@ import { getPartner, getSpaceContext } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { PaperCard } from "@/components/ui/paper-card";
-import { winnerOf } from "@/lib/quiz/logic";
+import { badgesFor, winnerOf } from "@/lib/quiz/logic";
 import { StartGame } from "./start-game";
 
 export const metadata: Metadata = { title: "Seberapa Kenal Kita?" };
@@ -31,6 +31,10 @@ export default async function QuizHome() {
     : { data: [] };
   const right = (game: string, who: string) => picks?.filter((p) => p.game_id === game && p.guesser_id === who).length ?? 0;
   const name = partner?.name ?? "Dia";
+  // Oldest first, from my side — badges are derived, never stored.
+  const badges = badgesFor(
+    [...done].reverse().map((g) => ({ mine: right(g.id, ctx.userId), theirs: partner ? right(g.id, partner.id) : 0 })),
+  );
 
   return (
     <div className="space-y-5">
@@ -56,6 +60,25 @@ export default async function QuizHome() {
           <StartGame />
         </PaperCard>
       ) : null}
+
+      {done.length > 0 && (
+        <PaperCard>
+          <Eyebrow>lencanamu · {badges.filter((b) => b.earned).length}/{badges.length}</Eyebrow>
+          <ul className="mt-3 grid grid-cols-2 gap-2">
+            {badges.map((b) => (
+              <li
+                key={b.title}
+                className={`rounded-xl border border-rule px-3 py-2 ${b.earned ? "bg-paper" : "opacity-45"}`}
+              >
+                <p className="text-sm text-ink">
+                  <span aria-hidden>{b.earned ? b.emoji : "🔒"}</span> {b.title}
+                </p>
+                <p className="text-[11px] text-ink-faint">{b.hint}</p>
+              </li>
+            ))}
+          </ul>
+        </PaperCard>
+      )}
 
       {done.length > 0 && (
         <PaperCard>

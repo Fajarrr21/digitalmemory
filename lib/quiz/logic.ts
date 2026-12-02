@@ -84,3 +84,37 @@ export function drawPunishments(exclude: string[] = [], rand: () => number = Mat
     return from[Math.floor(rand() * from.length)];
   });
 }
+
+/** One finished game from one player's side: how many they got right of 25. */
+export type PlayedGame = { mine: number; theirs: number };
+
+export type Badge = { emoji: string; title: string; hint: string; earned: boolean };
+
+/**
+ * Little badges, derived on read from finished games (oldest first) — never
+ * stored, so they can't drift. Earned ones first; locked ones stay visible as
+ * something to play for.
+ */
+export function badgesFor(games: PlayedGame[]): Badge[] {
+  const best = Math.max(0, ...games.map((g) => g.mine));
+  const wins = games.filter((g) => g.mine > g.theirs).length;
+  const ties = games.filter((g) => g.mine === g.theirs).length;
+  let run = 0;
+  let bestRun = 0;
+  for (const g of games) {
+    run = g.mine > g.theirs ? run + 1 : 0;
+    bestRun = Math.max(bestRun, run);
+  }
+  const improved = games.some((g, i) => i > 0 && g.mine - games[i - 1].mine >= 5);
+  const list: Badge[] = [
+    { emoji: "🌱", title: "Langkah Pertama", hint: "Selesaikan satu permainan", earned: games.length >= 1 },
+    { emoji: "🔁", title: "Ketagihan", hint: "Main 5 kali", earned: games.length >= 5 },
+    { emoji: "🔮", title: "Pembaca Pikiran", hint: "Tebak benar 80% atau lebih", earned: best >= 20 },
+    { emoji: "💯", title: "Kenal Luar Dalam", hint: "Tebak semua 25 dengan benar", earned: best >= QUIZ_SIZE },
+    { emoji: "🏆", title: "Juara Bertahan", hint: "Menang 3 kali berturut-turut", earned: bestRun >= 3 },
+    { emoji: "🤝", title: "Sehati", hint: "Seri dalam satu permainan", earned: ties >= 1 },
+    { emoji: "📈", title: "Makin Kenal", hint: "Naik 5 tebakan benar dari permainan sebelumnya", earned: improved },
+    { emoji: "👑", title: "Sang Pengamat", hint: "Menang 10 kali", earned: wins >= 10 },
+  ];
+  return [...list.filter((b) => b.earned), ...list.filter((b) => !b.earned)];
+}
