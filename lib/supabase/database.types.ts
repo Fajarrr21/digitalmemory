@@ -1431,6 +1431,39 @@ export type Database = {
         Update: Partial<{ body: string; updated_at: string }>;
         Relationships: [];
       };
+      takeover_days: {
+        Row: {
+          id: string;
+          space_id: string;
+          created_by: string;
+          day: string;
+          app_name: string;
+          accent: "rose" | "latte" | "abu" | "lilac";
+          greeting: string;
+          notes: Partial<Record<"home" | "diary" | "calendar" | "profile" | "letter", string>>;
+          closing: string | null;
+          created_at: string;
+        };
+        Insert: {
+          space_id: string;
+          created_by: string;
+          day: string;
+          app_name: string;
+          accent?: "rose" | "latte" | "abu" | "lilac";
+          greeting: string;
+          notes?: Partial<Record<"home" | "diary" | "calendar" | "profile" | "letter", string>>;
+          closing?: string | null;
+        };
+        Update: Partial<{
+          day: string;
+          app_name: string;
+          accent: "rose" | "latte" | "abu" | "lilac";
+          greeting: string;
+          notes: Partial<Record<"home" | "diary" | "calendar" | "profile" | "letter", string>>;
+          closing: string | null;
+        }>;
+        Relationships: [];
+      };
       activity_tags: {
         Row: { activity_id: string; tag_id: string };
         Insert: { activity_id: string; tag_id: string };

@@ -9,7 +9,7 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function BottomNav() {
+export function BottomNav({ usLabel }: { usLabel?: string } = {}) {
   const pathname = usePathname();
 
   return (
@@ -32,7 +32,7 @@ export function BottomNav() {
                 )}
               >
                 <Icon className={cn("h-6 w-6", active && "fill-accent/40")} />
-                {label}
+                {href === "/us" && usLabel ? usLabel : label}
               </Link>
             </li>
           );

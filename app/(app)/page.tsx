@@ -30,6 +30,9 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Scribble } from "@/components/ui/scribble";
 import { MemoryCard } from "@/components/memory/memory-card";
 import { encouragementFor } from "./today/rating-config";
+import { getTodayTakeover } from "@/lib/takeover/queries";
+import { showClosing } from "@/lib/takeover/logic";
+import { TakeoverHomeCard } from "@/components/takeover/pieces";
 
 export default async function HomePage() {
   const ctx = await getSpaceContext();
@@ -187,6 +190,9 @@ export default async function HomePage() {
     ctx.role === "keeper" ? forYou.filter((m) => m.opened_at === null).length : 0;
   const showReflect = isEvening;
 
+  // Hari Ini Punya Kamu: her day gets the very top of Home.
+  const takeover = await getTodayTakeover(ctx);
+
   // Desk vs shelf: what's alive today gets a full card, the rest sits on the shelf.
   const holdAlive = hold.ready && (hold.waitingForMe > 0 || !!hold.mine);
   const meanwhileAlive = !!partner && (!!partnerAway?.active || isJustBack(partnerAway));
@@ -225,6 +231,19 @@ export default async function HomePage() {
             : null
         }
       />
+
+      {takeover ? (
+        <TakeoverHomeCard
+          greeting={takeover.takeover.greeting}
+          closing={showClosing(takeover.hour, takeover.takeover.closing) ? takeover.takeover.closing : null}
+          name={takeover.keeper.name}
+          avatarUrl={
+            (ctx.role === "keeper" ? ctx.profile.avatar_path : partnerProfile?.avatar_path)
+              ? (signedAvatars[(ctx.role === "keeper" ? ctx.profile.avatar_path : partnerProfile?.avatar_path)!] ?? null)
+              : null
+          }
+        />
+      ) : null}
 
       <p className="font-mono text-sm text-ink-faint">{formatDateLabel(today)}</p>
 

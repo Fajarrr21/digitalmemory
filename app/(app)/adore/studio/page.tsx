@@ -82,6 +82,12 @@ export default async function AdoreStudio({ searchParams }: { searchParams: Prom
         <Eyebrow>studio penulis</Eyebrow>
         <h1 className="mt-2 font-display text-3xl font-medium text-ink">the way i adore you.</h1>
         <p className="mt-1 text-ink-soft">Tulis dari pengamatanmu sendiri. Dia akan tahu bedanya. ♡</p>
+        <Link
+          href="/takeover"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full border border-rule bg-paper px-4 text-sm text-accent-ink transition hover:border-accent-ink/40"
+        >
+          🤫 Hari Ini Punya Kamu →
+        </Link>
       </div>
 
       <div className="grid grid-cols-4 gap-2 text-center">

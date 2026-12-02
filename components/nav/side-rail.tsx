@@ -10,7 +10,7 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export function SideRail() {
+export function SideRail({ appName, usLabel }: { appName?: string; usLabel?: string } = {}) {
   const pathname = usePathname();
 
   return (
@@ -21,9 +21,13 @@ export function SideRail() {
       <Link href="/" className="mb-8 flex items-center gap-2.5 px-3">
         <BrandMark className="h-9 w-9 flex-none" />
         <span className="block font-display text-lg font-medium leading-tight text-ink">
-          our little
-          <br />
-          universe
+          {appName ?? (
+            <>
+              our little
+              <br />
+              universe
+            </>
+          )}
         </span>
       </Link>
 
@@ -42,7 +46,7 @@ export function SideRail() {
             )}
           >
             <Icon className={cn("h-5 w-5", active && "fill-accent/40")} />
-            {label}
+            {href === "/us" && usLabel ? usLabel : label}
           </Link>
         );
       })}

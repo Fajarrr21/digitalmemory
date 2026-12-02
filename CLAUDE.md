@@ -798,6 +798,29 @@ migrations + setup.
   like `deleteMemory`). Upload path shared by composer + editor:
   `us/upload-media.ts`. Pure + tested: `lib/us/logic.ts` (`groupByYearMonth`,
   `neighbors`, `chronological`, `filterSort`, `memoryStats`, `cardShape`).
+- **Hari Ini Punya Kamu — app takeover (migration 0032 — run it in the SQL
+  editor).** On a day the author picks in secret, the whole app is about the
+  keeper. `takeover_days` (one per space+day, `day` = HER local date): app
+  name, accent PRESET key (`rose`/`latte`/`abu`/`lilac` — light+dark values in
+  `lib/takeover/logic.ts`, contrast unit-tested ≥4.5:1, never raw hex),
+  greeting, ≤4 handwritten notes keyed by page (home/diary/calendar/profile/
+  letter, `takeover_notes_valid()` check), optional closing. **RLS is the
+  gate**: author reads all + writes own; keeper SELECTs only `day <= today in
+  her profiles.timezone` — coming days are invisible (no 🔔, no card, nothing).
+  No WhatsApp, no AI. `getTodayTakeover` (react `cache`, keeper's today for
+  both roles) is read in the authed layout: wrapper gets `.takeover` + a scoped
+  `<style>` from `presetCss` (globals.css untouched), SideRail shows the app
+  name, nav "Us" → "Kamu", `TakeoverLayer` (client) plays the intro once per
+  device (`takeover:intro:{id}`, keeper only, skippable, reduced-motion safe)
+  and pins the page's `HandNote`; the closing shows from 20:00 her time (Home
+  card + a dismissable note elsewhere). Home gets `TakeoverHomeCard` on top.
+  Cinematic pages (`isCinematic`) are left alone. Author: `/takeover` list,
+  `/takeover/new` + `/takeover/[id]` editor with a live phone preview (same
+  pieces, `.tk-preview` scope); edit/delete only while the day is ahead
+  (`canEdit`, server action — not RLS). Keeper: `/takeover` = "hari-hari punya
+  kamu" (read-only), linked from /profile only once one exists. Entry for the
+  author: /adore/studio. Integration test: `node --env-file=.env.local
+  scripts/test-takeover.mjs`.
 - Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.

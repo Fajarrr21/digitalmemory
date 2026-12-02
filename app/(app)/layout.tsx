@@ -13,6 +13,9 @@ import { SideRail } from "@/components/nav/side-rail";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { ComfortButton } from "@/components/nav/comfort-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { getTodayTakeover } from "@/lib/takeover/queries";
+import { presetCss, showClosing } from "@/lib/takeover/logic";
+import { TakeoverLayer } from "@/components/takeover/takeover-layer";
 
 export default async function AppLayout({
   children,
@@ -44,10 +47,16 @@ export default async function AppLayout({
   const name = ctx.profile.nickname ?? ctx.profile.display_name;
   const hello = greeting(localHour(ctx.profile.timezone), name);
 
+  // Hari Ini Punya Kamu: on her secret day the whole app is about her.
+  const today = await getTodayTakeover(ctx);
+  const t = today?.takeover ?? null;
+  const usLabel = t ? "Kamu" : undefined;
+
   return (
-    <div className="relative z-10 flex min-h-dvh">
+    <div className={`relative z-10 flex min-h-dvh${t ? " takeover" : ""}`}>
+      {t ? <style>{presetCss(t.accent)}</style> : null}
       <div className="contents print:hidden">
-        <SideRail />
+        <SideRail appName={t?.app_name} usLabel={usLabel} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -81,12 +90,20 @@ export default async function AppLayout({
         </header>
 
         <main className="mx-auto w-full max-w-2xl flex-1 px-5 pt-4 pb-28 md:px-10 md:pb-16 print:max-w-none print:p-0">
+          {t ? (
+            <TakeoverLayer
+              id={t.id}
+              notes={t.notes}
+              closing={showClosing(today!.hour, t.closing) ? t.closing : null}
+              intro={today!.isKeeper}
+            />
+          ) : null}
           {children}
         </main>
       </div>
 
       <div className="contents print:hidden">
-        <BottomNav />
+        <BottomNav usLabel={usLabel} />
         <ComfortButton />
       </div>
     </div>

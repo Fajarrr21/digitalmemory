@@ -7,6 +7,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Flame } from "@/components/flame/flame";
 import { ProfilePhoto } from "./profile-photo";
 import { EditProfile } from "./edit-profile";
+import { listTakeovers } from "@/lib/takeover/queries";
 
 export default async function ProfilePage() {
   const ctx = await getSpaceContext();
@@ -109,6 +110,16 @@ export default async function ProfilePage() {
           />
         </div>
       </section>
+
+      {/* Hari Ini Punya Kamu: her archive appears only once she's had one (RLS hides coming days). */}
+      {ctx.role === "keeper" && (await listTakeovers(ctx.spaceId)).list.length > 0 ? (
+        <Link
+          href="/takeover"
+          className="mx-auto inline-flex min-h-11 items-center rounded-full border border-rule bg-paper px-5 font-hand text-xl text-accent-ink transition hover:border-accent-ink/40"
+        >
+          hari-hari punya kamu ♡
+        </Link>
+      ) : null}
 
       <form action="/auth/sign-out" method="post" className="text-center">
         <button
