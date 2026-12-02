@@ -21,6 +21,7 @@ import {
   type SignatureMode,
 } from "@/components/words/card-render";
 import { cn } from "@/lib/utils";
+import { isNativeApp, nativeShareFile } from "@/lib/native-share";
 
 export type CanvasSource = { key: string; title: string; text: string; author: string; backHref: string };
 
@@ -190,6 +191,10 @@ export function CanvasStudio({ source, selfName }: { source: CanvasSource; selfN
       const blob = await exportCardPng(d, families, d.background === "custom" ? image : null);
       const name = `little-words-${slug(d.title || d.text)}-${W}x${H}.png`;
       const file = new File([blob], name, { type: "image/png" });
+      if (isNativeApp()) {
+        if ((await nativeShareFile(blob, name, d.title || "little words.")) === "shared") setNote("Dibagikan ♡");
+        return;
+      }
       if (share && navigator.canShare?.({ files: [file] })) {
         try {
           await navigator.share({ files: [file], title: d.title || "little words." });

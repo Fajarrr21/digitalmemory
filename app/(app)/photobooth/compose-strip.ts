@@ -1,6 +1,7 @@
 "use client";
 
 import { templateSrc, type BoothTemplate } from "./photobooth-config";
+import { isNativeApp, nativeShareFile } from "@/lib/native-share";
 
 /**
  * Composes the finished strip: photos drawn BEHIND the template image, which
@@ -57,6 +58,7 @@ export async function composeBoothImage({
 /** Hand the strip to the OS share sheet; fall back to a plain download. */
 export async function shareBoothImage(blob: Blob, filename: string): Promise<ShareOutcome> {
   const file = new File([blob], filename, { type: "image/png" });
+  if (isNativeApp()) return nativeShareFile(blob, filename, "A Little Photo Booth");
   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: "A Little Photo Booth" });
@@ -70,6 +72,11 @@ export async function shareBoothImage(blob: Blob, filename: string): Promise<Sha
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
+  // The app's WebView can't download a blob — hand it to the share sheet ("Save to…").
+  if (isNativeApp()) {
+    void nativeShareFile(blob, filename, "A Little Photo Booth");
+    return;
+  }
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

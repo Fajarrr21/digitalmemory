@@ -2,6 +2,7 @@
 
 import type { ColoringTemplate } from "@/app/(app)/today/coloring-config";
 import type { Fills } from "./coloring-svg";
+import { isNativeApp, nativeShareFile } from "@/lib/native-share";
 
 /**
  * Renders the "A Little Piece of Today" memory card as a story-sized PNG
@@ -41,6 +42,8 @@ export async function shareColoringCard(opts: {
   const file = new File([blob], `a-little-piece-of-today-${opts.dateISO}.png`, {
     type: "image/png",
   });
+
+  if (isNativeApp()) return nativeShareFile(blob, file.name, "A Little Piece of Today");
 
   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
     try {

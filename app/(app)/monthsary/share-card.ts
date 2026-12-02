@@ -1,4 +1,5 @@
 "use client";
+import { isNativeApp, nativeShareFile } from "@/lib/native-share";
 
 /**
  * Monthsary share card — story-sized (1080×1920) PNG: "1 bulan", both names,
@@ -19,6 +20,8 @@ export async function shareMonthsaryCard(opts: {
   const file = new File([blob], `kita-${opts.title.replace(/\s+/g, "-")}.png`, {
     type: "image/png",
   });
+  if (isNativeApp()) return nativeShareFile(blob, file.name, "Sejauh Ini, Kita");
+
   if (navigator.canShare?.({ files: [file] })) {
     try {
       await navigator.share({ files: [file], title: "Sejauh Ini, Kita" });

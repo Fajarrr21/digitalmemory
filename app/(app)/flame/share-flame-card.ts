@@ -1,6 +1,7 @@
 "use client";
 
 import { tierFor, type Milestone } from "./flame-config";
+import { isNativeApp, nativeShareFile } from "@/lib/native-share";
 
 /**
  * Milestone share card — a story-sized (1080×1920) PNG: the flame, DAY N,
@@ -22,6 +23,8 @@ export async function shareFlameCard(opts: {
   const file = new File([blob], `our-little-flame-day-${opts.milestone.day}.png`, {
     type: "image/png",
   });
+
+  if (isNativeApp()) return nativeShareFile(blob, file.name, "Our Little Flame");
 
   if (typeof navigator !== "undefined" && navigator.canShare?.({ files: [file] })) {
     try {

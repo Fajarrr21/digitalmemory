@@ -40,3 +40,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Android signing + Firebase secrets — never commit
+*.jks
+*.keystore
+android/keystore*
+android/app/google-services.json
