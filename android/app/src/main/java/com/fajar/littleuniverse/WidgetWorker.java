@@ -36,11 +36,15 @@ public class WidgetWorker extends Worker {
     @NonNull
     @Override
     public Result doWork() {
-        Context ctx = getApplicationContext();
+        return sync(getApplicationContext()) ? Result.success() : Result.retry();
+    }
+
+    /** Fetch + cache + render. false = transient failure (worth a retry). Also used by PushService. */
+    static boolean sync(Context ctx) {
         String token = WidgetStore.token(ctx);
         if (token == null) {
             GlimpseWidget.renderAll(ctx);
-            return Result.success();
+            return true;
         }
         try {
             HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
@@ -51,10 +55,10 @@ public class WidgetWorker extends Worker {
             if (code == 401) { // released / signed out elsewhere
                 WidgetStore.clear(ctx);
                 GlimpseWidget.renderAll(ctx);
-                return Result.success();
+                return true;
             }
-            if (code == 429) return Result.success();
-            if (code != 200) return Result.retry();
+            if (code == 429) return true;
+            if (code != 200) return false;
             JSONObject json = new JSONObject(new String(read(c.getInputStream()), "UTF-8"));
 
             boolean hidden = json.optBoolean("privateMode", false);
@@ -80,9 +84,9 @@ public class WidgetWorker extends Worker {
                     .apply();
             }
             GlimpseWidget.renderAll(ctx);
-            return Result.success();
+            return true;
         } catch (Exception ex) {
-            return Result.retry();
+            return false;
         }
     }
 

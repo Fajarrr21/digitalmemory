@@ -38,6 +38,14 @@
                 android:resource="@xml/glimpse_widget_info" />
         </receiver>
 
+        <service
+            android:name=".PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -52,6 +60,8 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Sekilas push (Android 13+ asks; requested only after a tap on "Boleh ♡"). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Photobooth, glimpse camera, voice notes, Watch Together mic: asked at runtime by the WebView bridge. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

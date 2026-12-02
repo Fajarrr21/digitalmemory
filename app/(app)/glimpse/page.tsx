@@ -5,6 +5,7 @@ import { groupByDay } from "@/lib/glimpse/logic";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { GlimpseComposer } from "./glimpse-composer";
 import { DeleteGlimpse } from "./delete-glimpse";
+import { PushPrompt } from "@/components/native/push-prompt";
 
 export const metadata = { title: "Sekilas" };
 
@@ -27,6 +28,7 @@ export default async function GlimpsePage() {
         <p className="text-sm text-ink-soft">Jalankan migration 0033 dulu di SQL editor ya ♡</p>
       ) : (
         <>
+          <PushPrompt partnerName={them} />
           <GlimpseComposer spaceId={ctx.spaceId} selfId={ctx.userId} partnerName={them} />
 
           {days.length === 0 ? (

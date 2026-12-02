@@ -6,6 +6,8 @@ type WidgetBridge = {
   clearToken(): Promise<void>;
   hasToken(): Promise<{ value: boolean }>;
   refresh(): Promise<void>;
+  pushStatus(): Promise<{ value: "granted" | "denied" | "prompt" | "unavailable" }>;
+  enablePush(): Promise<{ value: "granted" | "denied" | "prompt" | "unavailable" }>;
 };
 
 const bridge = registerPlugin<WidgetBridge>("WidgetBridge");
@@ -47,3 +49,25 @@ export async function forgetWidgetIfThisDevice(deviceId: string | null): Promise
 }
 
 export const thisDeviceId = () => (typeof localStorage === "undefined" ? null : localStorage.getItem(DEVICE_KEY));
+
+export type PushState = "granted" | "denied" | "prompt" | "unavailable";
+
+/** Notification permission for Sekilas pushes (older APKs → "unavailable"). */
+export async function pushStatus(): Promise<PushState> {
+  if (!available()) return "unavailable";
+  try {
+    return (await bridge.pushStatus()).value;
+  } catch {
+    return "unavailable";
+  }
+}
+
+/** Ask (politely, after a tap) for notification permission and register this phone. */
+export async function enablePush(): Promise<PushState> {
+  if (!available()) return "unavailable";
+  try {
+    return (await bridge.enablePush()).value;
+  } catch {
+    return "unavailable";
+  }
+}

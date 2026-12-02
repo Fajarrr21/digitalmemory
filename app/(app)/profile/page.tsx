@@ -10,6 +10,7 @@ import { EditProfile } from "./edit-profile";
 import { listTakeovers } from "@/lib/takeover/queries";
 import { createClient } from "@/lib/supabase/server";
 import { Devices } from "./devices";
+import { glimpsePushEnabled } from "@/lib/notify/fcm-logic";
 
 export default async function ProfilePage() {
   const ctx = await getSpaceContext();
@@ -134,7 +135,7 @@ export default async function ProfilePage() {
         <section className="flex flex-col gap-2">
           <Eyebrow>widget di HP</Eyebrow>
           <PaperCard>
-            <Devices devices={devices} />
+            <Devices devices={devices} pushOn={glimpsePushEnabled(p.notif_prefs)} />
           </PaperCard>
         </section>
       ) : null}

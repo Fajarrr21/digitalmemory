@@ -36,6 +36,10 @@ export const serverEnv = {
   get geminiApiKey() {
     return process.env.GEMINI_API_KEY ?? "";
   },
+  /** Firebase service-account JSON (FCM push). Empty = push disabled. */
+  get firebaseServiceAccount() {
+    return process.env.FIREBASE_SERVICE_ACCOUNT ?? "";
+  },
   /** Fonnte WhatsApp-gateway token. Empty = notifications disabled. */
   get fonnteToken() {
     return process.env.FONNTE_TOKEN ?? "";

@@ -1,15 +1,17 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getPartner, getSpaceContext } from "@/lib/auth";
 import { cleanCaption, isOwnGlimpsePath } from "@/lib/glimpse/logic";
+import { notifyGlimpse } from "@/lib/notify/glimpse";
 
 /**
  * Sekilas — server actions. The photo is uploaded from the browser first; this
  * only saves the row pointing at it. RLS + checks in migration 0033 are the
  * real gate (send as yourself, to your partner, from your own folder).
- * Deliberately no WhatsApp, no AI.
+ * Deliberately no WhatsApp, no AI — only an FCM nudge to their phone.
  */
 
 export type GlimpseResult = { ok?: boolean; error?: string };
@@ -39,6 +41,7 @@ export async function sendGlimpse(path: string, rawCaption: string): Promise<Gli
     caption: c.caption,
   });
   if (error) return { error: "Gagal mengirim. Sudah jalankan migration 0033?" };
+  after(() => notifyGlimpse(partner.id));
   refresh();
   return { ok: true };
 }
