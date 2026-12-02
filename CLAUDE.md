@@ -105,8 +105,8 @@ migrations + setup.
   sender pastes a Spotify track link (`song_track_id`/`song_title`/`song_image`
   columns in 0009), and the opened letter renders the official Spotify embed
   player. No API key — track id parsed via `lib/spotify.ts`, title/cover fetched
-  best-effort from Spotify oEmbed at send time. No CSP in the app, so the embed
-  iframe loads as-is.
+  best-effort from Spotify oEmbed at send time. The CSP allows `frame-src
+  https:`, so the embed iframe loads.
   The composer (`letter-composer.tsx`) can send **a sequence of letters at once**
   (add/remove/reorder, ≤10, each with its own one song) via `sendLetterSequence`.
   A 2+ sequence shares a `batch_id` with per-letter `sort_index` (0009); a single
@@ -821,6 +821,20 @@ migrations + setup.
   kamu" (read-only), linked from /profile only once one exists. Entry for the
   author: /adore/studio. Integration test: `node --env-file=.env.local
   scripts/test-takeover.mjs`.
+- **Security headers + CSP.** `proxy.ts` builds the CSP per request
+  (`lib/csp.ts` + test): fresh nonce (`makeNonce`) passed to the app as
+  `x-nonce` + the CSP request header — Next stamps its own scripts, the root
+  layout stamps the theme script. Scripts = self + nonce + YouTube IFrame API
+  only; frames/img/media = any https (embeds, Watch Together links); connect =
+  self + Supabase https/wss; `object-src 'none'`, `frame-ancestors 'none'`,
+  `base-uri`/`form-action 'self'`. **Report-Only by default** — violations go
+  to `/api/csp-report` (logged as `[csp]` in Vercel logs); set env
+  `CSP_ENFORCE=1` to enforce once the logs are clean. Adding a new third-party
+  script/connection = edit `buildCsp`. Static hardening headers (nosniff,
+  X-Frame-Options DENY, Referrer-Policy, Permissions-Policy camera/mic self)
+  live in `next.config.ts`. `browser-image-compression`'s worker loads its lib
+  from our own `/public/vendor/` (via `lib/compress.ts` → `compressImage`), not
+  jsdelivr — rename the vendored file when the package is upgraded.
 - Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.

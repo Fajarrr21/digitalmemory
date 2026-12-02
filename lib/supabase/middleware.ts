@@ -8,7 +8,7 @@ import type { Database } from "@/lib/supabase/database.types";
  * — it guards itself with CRON_SECRET — but it must never be bounced to the
  * sign-in page, since the scheduler has no session to offer.
  */
-const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/_next", "/favicon"];
+const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/api/csp-report", "/vendor", "/_next", "/favicon"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(p));
@@ -19,8 +19,15 @@ function isPublic(pathname: string): boolean {
  * routes. Must return the `response` object it creates so refreshed auth
  * cookies are propagated. See @supabase/ssr docs.
  */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+export async function updateSession(request: NextRequest, forwardHeaders: Record<string, string> = {}) {
+  // Pass extra request headers (CSP nonce) on to the app — rebuilt after a
+  // cookie refresh too, so the refreshed session and the nonce both arrive.
+  const next = () => {
+    const headers = new Headers(request.headers);
+    for (const [k, v] of Object.entries(forwardHeaders)) headers.set(k, v);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = next();
 
   const supabase = createServerClient<Database>(
     publicEnv.supabaseUrl,
@@ -32,7 +39,7 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = next();
           cookiesToSet.forEach(({ name, value, options }) =>
             response.cookies.set(name, value, options),
           );

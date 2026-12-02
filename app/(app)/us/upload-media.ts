@@ -1,6 +1,6 @@
 "use client";
 
-import imageCompression from "browser-image-compression";
+import { compressImage } from "@/lib/compress";
 import { createClient } from "@/lib/supabase/client";
 import { extFromMime, type MediaKind } from "@/lib/media-config";
 
@@ -33,7 +33,7 @@ export async function uploadMemoryMedia(
     let width: number | null = null;
     let height: number | null = null;
     if (it.kind === "image") {
-      toUpload = await imageCompression(it.file, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
+      toUpload = await compressImage(it.file, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
       const d = await readImageDims(toUpload);
       width = d?.width ?? null;
       height = d?.height ?? null;

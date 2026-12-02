@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import type { AdoreStatus, AdoreType } from "@/lib/supabase/database.types";
 import { CATEGORIES, KINDS, ALL_KINDS, MOMENT_TIME, WISH_STATES } from "../adore-config";
 import { deleteAdore, discardAdoreUpload, saveAdore, type SaveState } from "../actions";
-import imageCompression from "browser-image-compression";
+import { compressImage } from "@/lib/compress";
 import { createClient } from "@/lib/supabase/client";
 import { VoiceRecorder, type VoiceState } from "@/components/media/voice-recorder";
 import { IMAGE_MIME, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES, extFromMime } from "@/lib/media-config";
@@ -66,7 +66,7 @@ export function StudioEditor({ initial, spaceId, selfId }: { initial: EditorInit
     };
     try {
       if (photo) {
-        const small = await imageCompression(photo, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
+        const small = await compressImage(photo, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
         fd.set("photo", await put(small, small.type || photo.type));
       } else fd.set("photo", removePhoto ? "remove" : "keep");
       if (voice.kind === "new") {

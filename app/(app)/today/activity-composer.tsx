@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import imageCompression from "browser-image-compression";
+import { compressImage } from "@/lib/compress";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -136,7 +136,7 @@ export function ActivityComposer({
         let height: number | null = null;
 
         if (it.kind === "image") {
-          toUpload = await imageCompression(it.file, {
+          toUpload = await compressImage(it.file, {
             maxSizeMB: 1.5,
             maxWidthOrHeight: 1920,
             useWebWorker: true,

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import imageCompression from "browser-image-compression";
+import { compressImage } from "@/lib/compress";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ColoringSvg, type Fills } from "@/components/coloring/coloring-svg";
@@ -640,7 +640,7 @@ function PhotoMoment({
     setWorking(true);
     setError(null);
     try {
-      const compressed = await imageCompression(file, {
+      const compressed = await compressImage(file, {
         maxSizeMB: 1.2,
         maxWidthOrHeight: 1600,
         useWebWorker: true,

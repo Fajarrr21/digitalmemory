@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import imageCompression from "browser-image-compression";
+import { compressImage } from "@/lib/compress";
 import { createClient } from "@/lib/supabase/client";
 import { extFromMime, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "@/lib/media-config";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export function AddItem({ capsuleId, spaceId, selfId }: { capsuleId: string; spa
     try {
       if (photo) {
         if (photo.size > MAX_IMAGE_BYTES) return { error: "Fotonya terlalu besar (maks 10 MB)." };
-        const small = await imageCompression(photo, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
+        const small = await compressImage(photo, { maxSizeMB: 1.5, maxWidthOrHeight: 1920, useWebWorker: true });
         fd.set("photo", await put(small, small.type || photo.type));
       }
       if (voice.kind === "new") {
