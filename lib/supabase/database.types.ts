@@ -1377,6 +1377,60 @@ export type Database = {
         Update: Partial<{ note: string | null; favorite: boolean }>;
         Relationships: [];
       };
+      time_capsules: {
+        Row: {
+          id: string;
+          space_id: string;
+          created_by: string;
+          title: string;
+          open_on: string;
+          opened_at: string | null;
+          created_at: string;
+        };
+        Insert: { id?: string; space_id: string; created_by: string; title: string; open_on: string };
+        Update: never;
+        Relationships: [];
+      };
+      capsule_items: {
+        Row: {
+          id: string;
+          capsule_id: string;
+          space_id: string;
+          author_id: string;
+          kind: "note" | "wish";
+          body: string | null;
+          photo_path: string | null;
+          audio_path: string | null;
+          audio_seconds: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          capsule_id: string;
+          space_id: string;
+          author_id: string;
+          kind: "note" | "wish";
+          body?: string | null;
+          photo_path?: string | null;
+          audio_path?: string | null;
+          audio_seconds?: number | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      memory_sides: {
+        Row: {
+          memory_id: string;
+          space_id: string;
+          author_id: string;
+          body: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: { memory_id: string; space_id: string; author_id: string; body: string; updated_at?: string };
+        Update: Partial<{ body: string; updated_at: string }>;
+        Relationships: [];
+      };
       activity_tags: {
         Row: { activity_id: string; tag_id: string };
         Insert: { activity_id: string; tag_id: string };
@@ -1386,6 +1440,15 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      capsule_counts: {
+        Args: { p_space: string };
+        Returns: { capsule_id: string; author_id: string; n: number }[];
+      };
+      capsule_open: { Args: { p_id: string }; Returns: undefined };
+      memory_side_authors: {
+        Args: { p_space: string };
+        Returns: { memory_id: string; author_id: string }[];
+      };
       adore_mark: {
         Args: { p_id: string; p_favorite: boolean | null; p_reaction: string | null };
         Returns: undefined;

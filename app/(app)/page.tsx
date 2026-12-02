@@ -165,6 +165,14 @@ export default async function HomePage() {
   const journeyTip = journey.road.slice(-7).map((f) => KIND_META[f.kind].emoji);
   const newThisWeek = footprintsSince(journey.road, addDaysISO(today, -6)).length;
 
+  // Kapsul Waktu: is one ready to open today? (error = migration 0031 not run → no chip)
+  const { data: capsules, error: capsuleErr } = await supabase
+    .from("time_capsules")
+    .select("id, open_on")
+    .eq("space_id", ctx.spaceId)
+    .is("opened_at", null);
+  const capsuleReady = (capsules ?? []).find((c) => c.open_on <= today);
+
   // Ingat ini?: one old footprint resurfaces, the same one all day.
   const remember = pickRemember(journey.road, today);
 
@@ -563,6 +571,16 @@ export default async function HomePage() {
         </Link>
       ) : null}
 
+      {/* 🕰️ Kapsul Waktu — only when one is ready to open */}
+      {capsuleReady ? (
+        <Link href={`/capsule/${capsuleReady.id}`} className="group block">
+          <PaperCard className="relative overflow-hidden bg-gradient-to-br from-[#f2c98a]/25 to-paper transition group-hover:-translate-y-0.5">
+            <Eyebrow>🕰️ kapsul waktu</Eyebrow>
+            <p className="mt-3 font-display text-xl font-medium text-ink">Harinya sudah tiba. Ada kapsul yang bisa dibuka. ♡</p>
+          </PaperCard>
+        </Link>
+      ) : null}
+
       {/* ♡ Bulan kita — the monthsary, only around the day itself */}
       {celebrating && monthsary ? (
         <Link href="/monthsary" className="group block">
@@ -632,6 +650,15 @@ export default async function HomePage() {
           >
             <span className="text-ink">Bulan kita</span>
             <span className="text-ink-faint">{monthsLabel(monthsary.months)} ♡</span>
+          </Link>
+        ) : null}
+        {!capsuleErr ? (
+          <Link
+            href="/capsule"
+            className="flex flex-1 items-center justify-between gap-3 rounded-xl border border-rule bg-paper px-4 py-3 text-sm transition hover:border-accent-ink/40"
+          >
+            <span className="text-ink">Kapsul Waktu</span>
+            <span className="text-ink-faint">🕰️</span>
           </Link>
         ) : null}
         {showReflect ? (
