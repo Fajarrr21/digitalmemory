@@ -873,6 +873,29 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      glimpses: {
+        Row: {
+          id: string;
+          space_id: string;
+          sender_id: string;
+          recipient_id: string;
+          photo_path: string;
+          caption: string | null;
+          created_at: string;
+          seen_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          space_id: string;
+          sender_id: string;
+          recipient_id: string;
+          photo_path: string;
+          caption?: string | null;
+        };
+        // Seen goes through glimpse_seen.
+        Update: never;
+        Relationships: [];
+      };
       stay_gifts: {
         Row: {
           id: string;
@@ -1538,6 +1561,7 @@ export type Database = {
       hold_set_kept: { Args: { p_session: string; p_keep: boolean }; Returns: undefined };
       hold_tidy: { Args: { p_space: string }; Returns: undefined };
       stay_open: { Args: { p_gift: string }; Returns: undefined };
+      glimpse_seen: { Args: { p_glimpse: string }; Returns: undefined };
       moon_care_ack: { Args: { p_request: string }; Returns: undefined };
       moon_care_close: { Args: { p_request: string }; Returns: undefined };
       moon_partner_view: { Args: { p_space: string }; Returns: unknown };

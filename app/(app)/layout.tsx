@@ -2,13 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getPartner, getSpaceContext, getUser } from "@/lib/auth";
-import { recordPresence } from "@/lib/flame";
 import { countWaiting } from "@/lib/notifications";
 import { dispatchDueRemindersQuietly } from "@/lib/tasks/dispatch";
 import { dispatchMoonRemindersQuietly } from "@/lib/moon/dispatch";
 import { dispatchAdoreNotificationsQuietly } from "@/lib/adore/dispatch";
 import { greeting } from "@/lib/greeting";
-import { localHour } from "@/lib/date";
+import { formatInstant, localHour } from "@/lib/date";
 import { SideRail } from "@/components/nav/side-rail";
 import { BottomNav } from "@/components/nav/bottom-nav";
 import { ComfortButton } from "@/components/nav/comfort-button";
@@ -16,6 +15,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { getTodayTakeover } from "@/lib/takeover/queries";
 import { presetCss, showClosing } from "@/lib/takeover/logic";
 import { TakeoverLayer } from "@/components/takeover/takeover-layer";
+import { getNewestUnseenGlimpse } from "@/lib/glimpse/queries";
+import { getFlameData, recordPresence } from "@/lib/flame";
+import { GlimpseArrival } from "@/components/glimpse/glimpse-arrival";
 
 export default async function AppLayout({
   children,
@@ -51,6 +53,12 @@ export default async function AppLayout({
   const today = await getTodayTakeover(ctx);
   const t = today?.takeover ?? null;
   const usLabel = t ? "Kamu" : undefined;
+
+  // Sekilas: a new photo from them pops up once, with our flame.
+  const glimpse = await getNewestUnseenGlimpse(ctx.userId);
+  const glimpseStreak = glimpse?.url
+    ? (await getFlameData(ctx.spaceId, ctx.userId, partner?.id ?? null, ctx.profile.timezone)).state.streak
+    : 0;
 
   return (
     <div className={`relative z-10 flex min-h-dvh${t ? " takeover" : ""}`}>
@@ -96,6 +104,17 @@ export default async function AppLayout({
               notes={t.notes}
               closing={showClosing(today!.hour, t.closing) ? t.closing : null}
               intro={today!.isKeeper}
+            />
+          ) : null}
+          {glimpse?.url ? (
+            <GlimpseArrival
+              key={glimpse.id}
+              id={glimpse.id}
+              url={glimpse.url}
+              caption={glimpse.caption}
+              fromName={partner?.name ?? "dia"}
+              time={formatInstant(glimpse.created_at, ctx.profile.timezone)}
+              streak={glimpseStreak}
             />
           ) : null}
           {children}

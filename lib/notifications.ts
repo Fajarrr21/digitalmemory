@@ -10,6 +10,7 @@ import { countStayUnopened } from "@/lib/stay/queries";
 import { getMoonNotices } from "@/lib/moon/queries";
 import { countWordsWaiting } from "@/lib/words/queries";
 import { getAdoreNotices } from "@/lib/adore/queries";
+import { countUnseenGlimpses } from "@/lib/glimpse/queries";
 
 /**
  * The 🔔 reminder center — everything that's quietly waiting for you, in one
@@ -18,7 +19,7 @@ import { getAdoreNotices } from "@/lib/adore/queries";
  * flame) rather than keeping a notification table of its own.
  */
 
-export type NoticeKind = "task" | "letter" | "flame" | "done" | "hold" | "stay" | "moon" | "words" | "adore";
+export type NoticeKind = "task" | "letter" | "flame" | "done" | "hold" | "stay" | "moon" | "words" | "adore" | "glimpse";
 
 export type Notice = {
   id: string;
@@ -54,7 +55,7 @@ export async function getNotifications(
   const today = localDateISO(timezone);
   const memberIds = [userId, ...(partnerId ? [partnerId] : [])];
 
-  const [nudges, { data: sealed }, flame, { data: doneRows }, { data: holds }, stayUnopened, moonNotices, wordsWaiting, adoreNotices] = await Promise.all([
+  const [nudges, { data: sealed }, flame, { data: doneRows }, { data: holds }, stayUnopened, moonNotices, wordsWaiting, adoreNotices, glimpsesWaiting] = await Promise.all([
     getDueNudges(spaceId, memberIds),
     supabase
       .from("direct_letters")
@@ -84,9 +85,22 @@ export async function getNotifications(
     countWordsWaiting(userId),
     // the way i adore you.: his little notifications + "something is waiting".
     getAdoreNotices(spaceId, role),
+    countUnseenGlimpses(userId),
   ]);
 
   const now: Notice[] = [];
+  if (glimpsesWaiting) {
+    now.push({
+      id: "glimpse-waiting",
+      kind: "glimpse",
+      emoji: "📷",
+      label: "Sekilas",
+      title: glimpsesWaiting === 1 ? "Ada foto sekilas untukmu." : `Ada ${glimpsesWaiting} foto sekilas untukmu.`,
+      detail: null,
+      href: "/glimpse",
+      at: new Date().toISOString(),
+    });
+  }
   for (const a of adoreNotices) {
     now.push({ ...a, kind: "adore", emoji: "♡", label: "the way i adore you." });
   }
@@ -226,7 +240,7 @@ export async function countWaiting(
   try {
     const supabase = await createClient();
     const memberIds = [userId, ...(partnerId ? [partnerId] : [])];
-    const [nudges, { count: sealed }, holds, stayUnopened, moon, words, adore] = await Promise.all([
+    const [nudges, { count: sealed }, holds, stayUnopened, moon, words, adore, glimpses] = await Promise.all([
       getDueNudges(spaceId, memberIds),
       supabase
         .from("direct_letters")
@@ -238,13 +252,14 @@ export async function countWaiting(
       getMoonNotices(spaceId, userId, timezone, role),
       countWordsWaiting(userId),
       getAdoreNotices(spaceId, role),
+      countUnseenGlimpses(userId),
     ]);
     const mine = nudges.filter(
       (n) =>
         (n.task.assignedTo === null || n.task.assignedTo === userId) &&
         !n.task.completedBy.includes(userId),
     );
-    return mine.length + (sealed ?? 0) + holds + (stayUnopened ? 1 : 0) + moon.length + (words ? 1 : 0) + adore.length;
+    return mine.length + (sealed ?? 0) + holds + (stayUnopened ? 1 : 0) + moon.length + (words ? 1 : 0) + adore.length + (glimpses ? 1 : 0);
   } catch {
     return 0;
   }

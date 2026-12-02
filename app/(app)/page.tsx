@@ -15,6 +15,7 @@ import { dueLabel, upcomingTasks } from "@/lib/tasks/logic";
 import { getLiveRoom } from "@/lib/watch/queries";
 import { getHoldGlance } from "@/lib/hold/queries";
 import { countStayUnopened } from "@/lib/stay/queries";
+import { countUnseenGlimpses } from "@/lib/glimpse/queries";
 import { countWordsWaiting } from "@/lib/words/queries";
 import { countAdoreUnopened } from "@/lib/adore/queries";
 import { getMoonData, getPartnerMoon, isCareActive } from "@/lib/moon/queries";
@@ -114,6 +115,9 @@ export default async function HomePage() {
 
   // stay, my love.: only THAT something is waiting on the bedside table.
   const stayUnopened = await countStayUnopened(ctx.userId);
+
+  // Sekilas: photos from them I haven't seen (null = migration 0033 not run).
+  const glimpsesUnseen = await countUnseenGlimpses(ctx.userId);
 
   // little words.: how many little words wait to be opened (null = not set up).
   const wordsWaiting = await countWordsWaiting(ctx.userId);
@@ -325,6 +329,16 @@ export default async function HomePage() {
 
       {moon?.warm ? <NoteCard href="/moon" eyebrow={moon.eyebrow} title={moon.title} sub={moon.sub} warm /> : null}
 
+      {glimpsesUnseen ? (
+        <NoteCard
+          href="/glimpse"
+          eyebrow="📷 sekilas"
+          title={`${them} mengirim sekilas harinya.`}
+          sub="Lihat →"
+          warm
+        />
+      ) : null}
+
       {stayUnopened ? (
         <NoteCard
           href="/stay"
@@ -424,6 +438,7 @@ export default async function HomePage() {
           {!meanwhileAlive ? <Tile href="/meanwhile" icon="🌙" label="Meanwhile…" sub={meanwhileTitle} /> : null}
           {hold.ready && !holdAlive ? <Tile href={holdHref} icon="🫧" label="Hold" sub={holdSub} /> : null}
           {moon && !moon.warm ? <Tile href="/moon" icon="☾" label="her little moon." sub={moon.title} /> : null}
+          {glimpsesUnseen === 0 ? <Tile href="/glimpse" icon="📷" label="Sekilas" sub="Kirim sekilas →" /> : null}
           {stayUnopened === 0 ? (
             <Tile href="/stay" icon="🛏️" label="stay, my love." sub="Your little room →" />
           ) : null}
