@@ -221,7 +221,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="rise flex flex-col gap-6">
       <MilestoneCelebration
         streak={flame.state.streak}
         youName={ctx.profile.nickname || ctx.profile.display_name}
@@ -255,7 +255,7 @@ export default async function HomePage() {
       <Link href="/letter" className="group block rounded-2xl">
         <PaperCard
           lift
-          className="relative overflow-hidden bg-gradient-to-br from-blush/50 to-paper p-7 transition group-hover:-translate-y-0.5"
+          className="relative overflow-hidden bg-gradient-to-br from-blush/50 to-paper p-7"
         >
           <Eyebrow>{letterEyebrow}</Eyebrow>
           <p className="mt-3 font-display text-2xl font-medium text-ink text-balance">
@@ -264,9 +264,9 @@ export default async function HomePage() {
           <p className="mt-1 text-ink-soft">{letterSub}</p>
           <span
             aria-hidden
-            className="pointer-events-none absolute -right-3 -bottom-3 text-7xl opacity-15 transition group-hover:scale-105"
+            className="pointer-events-none absolute -right-3 -bottom-3 text-7xl opacity-15"
           >
-            💌
+            <span className={letterWaiting ? "float inline-block" : "wiggle"}>💌</span>
           </span>
         </PaperCard>
       </Link>
@@ -274,7 +274,7 @@ export default async function HomePage() {
       {/* Today's feeling + memory */}
       <div className="grid grid-cols-2 gap-3">
         <Link href="/today" className="group block rounded-2xl">
-          <PaperCard className="h-full p-5 transition group-hover:-translate-y-0.5">
+          <PaperCard className="h-full p-5">
             <Eyebrow>how was your day?</Eyebrow>
             {rating ? (
               <>
@@ -295,7 +295,7 @@ export default async function HomePage() {
         </Link>
 
         <Link href="/today" className="group block rounded-2xl">
-          <PaperCard className="h-full p-5 transition group-hover:-translate-y-0.5">
+          <PaperCard className="h-full p-5">
             <Eyebrow>keep something</Eyebrow>
             <p className="mt-2 font-display text-lg font-medium text-ink">Add a memory</p>
             <p className="mt-1 text-sm text-ink-soft">A photo, a video, a little story.</p>
@@ -389,7 +389,7 @@ export default async function HomePage() {
 
       {coming.length > 0 ? (
         <Link href="/tasks" className="group block rounded-2xl">
-          <PaperCard className="p-5 transition group-hover:-translate-y-0.5">
+          <PaperCard className="p-5">
             <Eyebrow>📝 little things</Eyebrow>
             <p className="mt-2 font-display text-lg font-medium text-ink">
               {coming.length === 1 ? "One thing coming up" : `${coming.length} things coming up`}
@@ -472,7 +472,7 @@ export default async function HomePage() {
         {/* 🌙 Sejauh Ini, Kita — the road we've walked, growing by itself */}
         <Link
           href="/journey"
-          className="flex flex-col gap-2 rounded-2xl border border-rule bg-paper p-5 transition hover:border-accent-ink/40 hover:bg-paper-2"
+          className="spot flex flex-col gap-2 rounded-2xl border border-rule bg-paper p-5 hover:bg-paper-2"
         >
           <span className="font-display text-lg font-medium text-ink">Look how far we&apos;ve come.</span>
           <span aria-hidden className="flex items-center overflow-hidden text-sm">
@@ -567,7 +567,7 @@ function NoteCard({
   return (
     <Link href={href} className="group block rounded-2xl">
       <PaperCard
-        className={`p-5 transition group-hover:-translate-y-0.5 ${warm ? "bg-gradient-to-br from-blush/50 to-paper" : ""}`}
+        className={`p-5 ${warm ? "bg-gradient-to-br from-blush/50 to-paper" : ""}`}
       >
         <Eyebrow>{eyebrow}</Eyebrow>
         <p className="mt-2 font-display text-lg font-medium text-ink text-balance">{title}</p>
@@ -594,9 +594,9 @@ function Tile({
   return (
     <Link
       href={href}
-      className="relative flex min-h-24 flex-col gap-1 rounded-2xl border border-rule bg-paper p-4 transition hover:border-accent-ink/40 hover:bg-paper-2"
+      className="spot relative flex min-h-24 flex-col gap-1 rounded-2xl border border-rule bg-paper p-4 hover:bg-paper-2"
     >
-      <span aria-hidden className="text-xl leading-none">
+      <span aria-hidden className="wiggle self-start text-xl leading-none">
         {icon}
       </span>
       <span className="mt-1 font-display text-[15px] leading-snug font-medium text-ink">{label}</span>

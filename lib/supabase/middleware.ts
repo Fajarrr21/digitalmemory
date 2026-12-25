@@ -8,7 +8,7 @@ import type { Database } from "@/lib/supabase/database.types";
  * — it guards itself with CRON_SECRET — but it must never be bounced to the
  * sign-in page, since the scheduler has no session to offer.
  */
-const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/api/cron", "/api/csp-report", "/api/widget", "/vendor", "/_next", "/favicon"];
+const PUBLIC_PREFIXES = ["/welcome", "/sign-in", "/auth", "/api/cron", "/api/csp-report", "/api/widget", "/vendor", "/_next", "/favicon"];
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`) || pathname.startsWith(p));
@@ -54,6 +54,14 @@ export async function updateSession(request: NextRequest, forwardHeaders: Record
   } = await supabase.auth.getUser();
 
   const { pathname } = request.nextUrl;
+
+  // A visitor at the front door gets the welcome page, not a login form.
+  if (!user && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/welcome";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
 
   if (!user && !isPublic(pathname)) {
     const url = request.nextUrl.clone();

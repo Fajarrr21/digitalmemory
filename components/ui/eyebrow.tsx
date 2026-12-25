@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+/** A little handwritten label above a heading, like a note in the margin. */
 export function Eyebrow({
   children,
   className,
@@ -8,12 +9,7 @@ export function Eyebrow({
   className?: string;
 }) {
   return (
-    <p
-      className={cn(
-        "font-mono text-xs uppercase tracking-[0.16em] text-accent-ink",
-        className,
-      )}
-    >
+    <p className={cn("font-hand text-xl leading-tight text-accent-ink", className)}>
       {children}
     </p>
   );

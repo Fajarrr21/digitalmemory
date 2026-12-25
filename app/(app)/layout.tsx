@@ -19,6 +19,8 @@ import { getNewestUnseenGlimpse } from "@/lib/glimpse/queries";
 import { getFlameData, recordPresence } from "@/lib/flame";
 import { GlimpseArrival } from "@/components/glimpse/glimpse-arrival";
 import { WidgetLink } from "@/components/native/widget-link";
+import { Spotlight } from "@/components/ui/spotlight";
+import { Alive } from "@/components/ui/alive";
 
 export default async function AppLayout({
   children,
@@ -64,6 +66,8 @@ export default async function AppLayout({
   return (
     <div className={`relative z-10 flex min-h-dvh${t ? " takeover" : ""}`}>
       {t ? <style>{presetCss(t.accent)}</style> : null}
+      <Spotlight />
+      <Alive />
       <div className="contents print:hidden">
         <SideRail appName={t?.app_name} usLabel={usLabel} />
       </div>

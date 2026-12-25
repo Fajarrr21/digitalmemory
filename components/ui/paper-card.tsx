@@ -12,7 +12,7 @@ export function PaperCard({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-rule bg-paper p-6",
+        "paper rounded-2xl border border-rule bg-paper p-6",
         lift && "shadow-[var(--shadow-soft)]",
         className,
       )}

@@ -32,6 +32,8 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "A little place made for you",
   description: "A small digital home — just for you. ♡",
+  // A private home: keep every page out of search engines.
+  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

@@ -870,6 +870,17 @@ migrations + setup.
   permission is asked only after "Boleh ♡" on `/glimpse` (`PushPrompt`).
   Without `GOOGLE_SERVICES_JSON_BASE64` the APK still builds, just without
   push. No WhatsApp, no AI anywhere in Sekilas.
+- **Life layer + landing (no DB).** Colours/logo unchanged. `/welcome` is the
+  public landing (English lowercase, no data access); signed-out `/` redirects
+  there (`lib/supabase/middleware.ts`), `robots` noindex site-wide. Landing
+  (`app/welcome/welcome.tsx`) uses `lenis` smooth scroll (landing ONLY),
+  starfield canvas, parallax envelope, magnetic CTA, scroll-drawn road, word
+  highlight, two keys. App-wide: `components/ui/alive.tsx` (nav loading bar,
+  cards rise in on scroll, back-to-top, desktop cursor ring) +
+  `spotlight.tsx`; `app/(app)/template.tsx` adds `.feature` to every
+  non-full-screen page → staggered rise + hand-drawn wave under the first
+  h1 (CSS in `globals.css` "Life layer"). Eyebrow = Caveat. All of it is off
+  under reduced motion.
 - **Security headers + CSP.** `proxy.ts` builds the CSP per request
   (`lib/csp.ts` + test): fresh nonce (`makeNonce`) passed to the app as
   `x-nonce` + the CSP request header — Next stamps its own scripts, the root
