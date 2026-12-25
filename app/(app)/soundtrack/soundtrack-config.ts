@@ -1,4 +1,4 @@
-// 🎧 Our Soundtrack — "24 lagu yang kamu suka, dengan sedikit bagian dari aku di
+// 🎧 Our Soundtrack — "lagu-lagu yang kamu suka, dengan sedikit bagian dari aku di
 // dalamnya." SEMUA teks & lagu ada di sini. Edit bebas: ganti judul, artis,
 // youtubeId, dan pesan per lagu. Nggak perlu ngoprek komponen lain.
 //
@@ -39,7 +39,7 @@ export const soundtrackConfig = {
   muteOnLabel: "Matikan lagu",
   muteOffLabel: "Nyalakan lagu",
 
-  // 🎼 24 lagu dari playlist kamu (urut).
+  // 🎼 Lagu-lagu dari playlist kamu (urut).
   songs: [
     {
       title: "Siapkah Kau 'Tuk Jatuh Cinta Lagi",
@@ -463,6 +463,127 @@ export const soundtrackConfig = {
         "Dan seseorang yang, meskipun waktu terus berjalan, akan selalu menyimpan bagian kecil dari cerita ini di dalam hatinya.",
       ],
     },
+    // ✏️ Lagu tambahan (25 Des 2026). Pesannya belum ada — isi `message` kalau mau.
+    {
+      title: "Pelangi",
+      artist: "Hivi!",
+      youtubeId: "Q6EyNEX6BOc",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Remaja",
+      artist: "Hivi!",
+      youtubeId: "tUJAxxm1y1I",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Thank God I Found You (feat. Joe & 98°)",
+      artist: "Mariah Carey, Joe, 98°",
+      youtubeId: "7KVxjQUCyn0",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "1000X",
+      artist: "Ghea Indrawari",
+      youtubeId: "V6cQ4LyvOgg",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Risk It All",
+      artist: "Bruno Mars",
+      youtubeId: "lY5V4hSLWY8",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Pernah Muda",
+      artist: "Bunga Citra Lestari",
+      youtubeId: "eb3m13rH-K8",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Awal Kisah Selamanya (feat. Barsena Bestandhi)",
+      artist: "Raisa, Barsena Bestandhi",
+      youtubeId: "lkgMgPJjHwI",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Kiss Me",
+      artist: "Sixpence None The Richer",
+      youtubeId: "Jnq9wPDoDKg",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Love Story (Taylor's Version)",
+      artist: "Taylor Swift",
+      youtubeId: "aXzVF3XeS8M",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Amin Paling Serius",
+      artist: "Sal Priadi, Nadin Amizah",
+      youtubeId: "ZRMDxjRdJV8",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Taruh",
+      artist: "Nadin Amizah",
+      youtubeId: "Vrp2Be-RVVM",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Di Akhir Perang",
+      artist: "Nadin Amizah",
+      youtubeId: "ugk5pd9xgSw",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Berpayung Tuhan",
+      artist: "Nadin Amizah",
+      youtubeId: "v0165RqKS20",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Kekal",
+      artist: "Nadin Amizah",
+      youtubeId: "pxis4fQVV-4",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
+    {
+      title: "Pilihanku",
+      artist: "MALIQ & D'Essentials",
+      youtubeId: "GsVyAFgWmUE",
+      startSeconds: 0,
+      cover: "",
+      message: [],
+    },
     {
       title: "Shape of My Heart",
       artist: "Backstreet Boys",
@@ -471,7 +592,7 @@ export const soundtrackConfig = {
       cover: "",
       message: [
         "Kalau kamu sudah sampai di lagu terakhir, berarti kamu sudah melewati semuanya.",
-        "Dua puluh empat lagu. Dua puluh empat cerita kecil. Dua puluh empat alasan yang sengaja aku tinggalkan di sini untukmu.",
+        "Semua lagu ini. Semua cerita kecil ini. Semua alasan yang sengaja aku tinggalkan di sini untukmu.",
         "Sebenarnya aku nggak tahu apakah nanti kamu akan mengingat semua pesan yang aku tulis. Mungkin beberapa akan kamu lupa. Mungkin beberapa hanya akan menjadi tulisan yang pernah kamu baca sekali.",
         "Dan itu nggak apa-apa.",
         "Aku nggak membuat semua ini supaya kamu harus mengingat setiap katanya. Aku cuma ingin meninggalkan sesuatu yang bisa kamu temukan kembali kapan pun kamu mau.",
@@ -481,10 +602,10 @@ export const soundtrackConfig = {
         "Karena sebenarnya itulah alasan aku membuat semua ini.",
         "Aku nggak ingin menjadi seseorang yang hanya kamu ingat ketika membuka website ini. Aku ingin, sedikit demi sedikit, lagu-lagu yang memang sudah kamu sukai sejak awal memiliki cerita baru.",
         "Cerita tentang seseorang yang pernah mendengarkan lagu yang sama dan berpikir tentang kamu. Tentang seseorang yang ingin membuatmu tersenyum. Tentang seseorang yang ingin meninggalkan sedikit bagian dari dirinya di antara lagu-lagu yang kamu cintai.",
-        "Jadi kalau nanti salah satu dari 24 lagu ini terdengar di luar sana… di perjalanan, di kamar, di sebuah kafe, di malam yang sepi, atau entah di mana pun kamu berada… aku harap selama beberapa detik saja, kamu ingat aku.",
+        "Jadi kalau nanti salah satu lagu ini terdengar di luar sana… di perjalanan, di kamar, di sebuah kafe, di malam yang sepi, atau entah di mana pun kamu berada… aku harap selama beberapa detik saja, kamu ingat aku.",
         "Dan kalau kamu benar-benar mengingatku, aku harap yang kamu ingat bukan hanya kata-kata dari halaman ini. Tapi semua hal kecil yang pernah kita lewati. Semua tawa. Semua percakapan. Semua malam. Semua cerita. Semua rasa. Dan semua alasan kenapa kita pernah sampai sejauh ini.",
         "Karena pada akhirnya, mungkin cinta memang nggak selalu tinggal dalam bentuk seseorang. Kadang dia tinggal dalam sebuah lagu. Dalam sebuah tempat. Dalam sebuah aroma. Dalam sebuah foto. Dalam sebuah kalimat.",
-        "Dan mungkin, mulai hari ini, sebagian kecil dari 24 lagu ini akan selalu punya namaku di dalamnya.",
+        "Dan mungkin, mulai hari ini, sebagian kecil dari lagu-lagu ini akan selalu punya namaku di dalamnya.",
         "Thank you for listening.",
         "And thank you for being the most beautiful part of my soundtrack. ♡",
       ],
@@ -492,7 +613,7 @@ export const soundtrackConfig = {
   ] as SoundtrackSong[],
 
   // 🌷 Penutup — layar singkat setelah lagu terakhir. Sengaja pendek karena
-  // surat lagu ke-24 sudah jadi klimaksnya. TIDAK menautkan ke /bloom.
+  // surat lagu terakhir sudah jadi klimaksnya. TIDAK menautkan ke /bloom.
   ending: {
     title: "Itu tadi — semuanya.",
     line: "Tapi semoga ini bukan akhirnya. ♡",
