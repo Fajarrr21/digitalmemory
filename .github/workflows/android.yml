@@ -10,9 +10,9 @@ on:
       - "cap-www/**"
       - ".github/workflows/android.yml"
 
-# Least privilege: the job only reads the repo; secrets never reach PR builds (no pull_request trigger).
+# Least privilege: write only to attach the APK to the "apk" release; secrets never reach PR builds (no pull_request trigger).
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -80,3 +80,13 @@ jobs:
           name: our-little-universe-${{ github.run_number }}
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      # A fixed link to the newest APK, no zip:
+      # https://github.com/<repo>/releases/latest/download/our-little-universe.apk
+      - name: Publish APK to the "apk" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/*.apk our-little-universe.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "APK terbaru" --notes "Unduh our-little-universe.apk lalu install." --latest
+          gh release upload apk our-little-universe.apk --clobber
