@@ -876,7 +876,7 @@ migrations + setup.
   (`app/welcome/welcome.tsx`) uses `lenis` smooth scroll (landing ONLY),
   starfield canvas, parallax envelope, magnetic CTA, scroll-drawn road, word
   highlight, two keys. App-wide: `components/ui/alive.tsx` (nav loading bar,
-  cards rise in on scroll, back-to-top, desktop cursor ring) +
+  cards rise in on scroll, back-to-top) +
   `spotlight.tsx`; `app/(app)/template.tsx` adds `.feature` to every
   non-full-screen page → staggered rise + hand-drawn wave under the first
   h1 (CSS in `globals.css` "Life layer"). Eyebrow = Caveat. All of it is off

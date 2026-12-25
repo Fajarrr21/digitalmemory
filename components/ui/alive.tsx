@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const fine = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /** The small, always-on life of the app: a thin bar while a page loads,
- *  cards that rise as they scroll in, a back-to-top button, a soft cursor
- *  ring and the card spotlight. Everything here stays off for reduced motion
+ *  cards that rise as they scroll in, a back-to-top button and the card
+ *  spotlight. Everything here stays off for reduced motion
  *  (the bar and the button still work, just without movement). */
 export function Alive() {
   const pathname = usePathname();
@@ -94,45 +93,6 @@ export function Alive() {
           <path d="M12 19V5M5 12l7-7 7 7" />
         </svg>
       </button>
-      <CursorRing />
     </>
-  );
-}
-
-/** A soft ring that trails the mouse and swells over anything clickable.
- *  The real cursor stays. Mouse devices only, off for reduced motion. */
-export function CursorRing() {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !fine() || calm()) return;
-    let x = -100, y = -100, cx = -100, cy = -100, raf = 0;
-    const tick = () => {
-      cx += (x - cx) * 0.22;
-      cy += (y - cy) * 0.22;
-      el.style.transform = `translate(${cx}px, ${cy}px)`;
-      raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(tick) : 0;
-    };
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
-      x = e.clientX;
-      y = e.clientY;
-      el.classList.add("on");
-      el.classList.toggle("big", !!(e.target as Element | null)?.closest?.("a, button, [role=button], label, summary"));
-      if (!raf) raf = requestAnimationFrame(tick);
-    };
-    const onLeave = () => el.classList.remove("on");
-    document.addEventListener("pointermove", onMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onLeave);
-    return () => {
-      cancelAnimationFrame(raf);
-      document.removeEventListener("pointermove", onMove);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-    };
-  }, []);
-  return (
-    <div ref={ref} aria-hidden className="cursor-ring">
-      <span />
-    </div>
   );
 }

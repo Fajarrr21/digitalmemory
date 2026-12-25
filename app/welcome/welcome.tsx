@@ -18,7 +18,6 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { NAV_ITEMS } from "@/components/nav/nav-items";
 import { Scribble } from "@/components/ui/scribble";
 import { Spotlight } from "@/components/ui/spotlight";
-import { CursorRing } from "@/components/ui/alive";
 
 // Public front door: static on purpose. No names, no photos, no queries.
 const icon = (href: string) => NAV_ITEMS.find((n) => n.href === href)!.Icon;
@@ -76,7 +75,6 @@ export function Welcome() {
   return (
     <MotionConfig reducedMotion="user">
       <Spotlight />
-      <CursorRing />
       <motion.div
         aria-hidden
         style={{ scaleX: progress }}
