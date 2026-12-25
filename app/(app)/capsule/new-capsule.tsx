@@ -11,7 +11,8 @@ const field = "rounded-xl border border-rule bg-ground px-3 py-2 text-ink";
 // ✏️ The default open date — your first anniversary.
 const DEFAULT_OPEN = "2027-11-01";
 
-export function NewCapsule({ today }: { today: string }) {
+export function NewCapsule({ today, openOn, title }: { today: string; openOn?: string; title?: string }) {
+  const open = openOn && /^\d{4}-\d{2}-\d{2}$/.test(openOn) ? openOn : DEFAULT_OPEN;
   const [state, action, pending] = useActionState<CapsuleState, FormData>(createCapsule, {});
   return (
     <PaperCard>
@@ -19,7 +20,7 @@ export function NewCapsule({ today }: { today: string }) {
       <form action={action} className="mt-3 flex flex-col gap-3">
         <label className="flex flex-col gap-1.5 text-sm text-ink-soft">
           Nama kapsul
-          <input name="title" required maxLength={80} defaultValue="Satu tahun kita" className={field} />
+          <input name="title" required maxLength={80} defaultValue={title?.slice(0, 80) || "Satu tahun kita"} className={field} />
         </label>
         <label className="flex flex-col gap-1.5 text-sm text-ink-soft">
           Dibuka pada
@@ -28,7 +29,7 @@ export function NewCapsule({ today }: { today: string }) {
             name="open_on"
             required
             min={today}
-            defaultValue={DEFAULT_OPEN > today ? DEFAULT_OPEN : undefined}
+            defaultValue={open > today ? open : undefined}
             className={field}
           />
         </label>

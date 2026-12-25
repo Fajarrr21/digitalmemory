@@ -83,6 +83,8 @@ export type AdoreType =
   | "notification";
 export type WishState = "someday" | "planned" | "in_progress" | "fulfilled";
 export type AdoreStatus = "draft" | "published" | "archived";
+export type WrappedHighlightType = "memorable" | "milestone" | "chapter" | "quote";
+export type WrappedReaction = "remember" | "special" | "favorite" | "again";
 export type AdoreReaction = "loved" | "emotional" | "smile" | "appreciated" | "favorite";
 
 export type Database = {
@@ -1509,6 +1511,121 @@ export type Database = {
           notes: Partial<Record<"home" | "diary" | "calendar" | "profile" | "letter", string>>;
           closing: string | null;
         }>;
+        Relationships: [];
+      };
+      annual_wrapped: {
+        Row: {
+          id: string;
+          space_id: string;
+          year: number;
+          status: "upcoming" | "live" | "finalized";
+          opened_at: string | null;
+          finalized_at: string | null;
+          snapshot: unknown;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          space_id: string;
+          year: number;
+          status?: "upcoming" | "live" | "finalized";
+          opened_at?: string | null;
+          finalized_at?: string | null;
+          snapshot?: unknown;
+        };
+        Update: Partial<{
+          status: "upcoming" | "live" | "finalized";
+          opened_at: string | null;
+          finalized_at: string | null;
+          snapshot: unknown;
+          updated_at: string;
+        }>;
+        Relationships: [];
+      };
+      annual_wrapped_highlights: {
+        Row: {
+          id: string;
+          wrapped_id: string;
+          source_type: "footprint" | "custom";
+          source_id: string | null;
+          highlight_type: WrappedHighlightType;
+          selected_by: string;
+          title: string | null;
+          happened_on: string | null;
+          quote_text: string | null;
+          created_at: string;
+        };
+        Insert: {
+          wrapped_id: string;
+          source_type: "footprint" | "custom";
+          source_id?: string | null;
+          highlight_type: WrappedHighlightType;
+          selected_by: string;
+          title?: string | null;
+          happened_on?: string | null;
+          quote_text?: string | null;
+        };
+        Update: never;
+        Relationships: [];
+      };
+      annual_wrapped_responses: {
+        Row: {
+          id: string;
+          wrapped_id: string;
+          user_id: string;
+          question_key: string;
+          answer: string;
+          visibility: "private" | "shared";
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          wrapped_id: string;
+          user_id: string;
+          question_key: string;
+          answer: string;
+          visibility?: "private" | "shared";
+          updated_at?: string;
+        };
+        Update: Partial<{ answer: string; visibility: "private" | "shared"; updated_at: string }>;
+        Relationships: [];
+      };
+      annual_wrapped_views: {
+        Row: {
+          id: string;
+          wrapped_id: string;
+          user_id: string;
+          last_page: number;
+          completed_at: string | null;
+          last_opened_at: string;
+        };
+        Insert: {
+          wrapped_id: string;
+          user_id: string;
+          last_page?: number;
+          completed_at?: string | null;
+          last_opened_at?: string;
+        };
+        Update: Partial<{ last_page: number; completed_at: string | null; last_opened_at: string }>;
+        Relationships: [];
+      };
+      annual_wrapped_reactions: {
+        Row: {
+          id: string;
+          wrapped_id: string;
+          user_id: string;
+          page_key: string;
+          reaction_type: WrappedReaction;
+          created_at: string;
+        };
+        Insert: { wrapped_id: string; user_id: string; page_key: string; reaction_type: WrappedReaction };
+        Update: Partial<{ reaction_type: WrappedReaction }>;
+        Relationships: [];
+      };
+      annual_wrapped_exports: {
+        Row: { id: string; wrapped_id: string; user_id: string; export_type: string; created_at: string };
+        Insert: { wrapped_id: string; user_id: string; export_type: string };
+        Update: never;
         Relationships: [];
       };
       activity_tags: {

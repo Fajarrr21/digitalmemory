@@ -26,6 +26,8 @@ import { KIND_META, STARTED_ON } from "./journey/journey-config";
 import { addDaysISO } from "@/lib/date";
 import { CELEBRATE_DAYS, monthsLabel, monthsaryState } from "@/lib/monthsary";
 import { createClient } from "@/lib/supabase/server";
+import { homeWrapped, openableYears } from "@/lib/wrapped/logic";
+import { wrappedToday } from "@/lib/wrapped/queries";
 import { PaperCard } from "@/components/ui/paper-card";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Scribble } from "@/components/ui/scribble";
@@ -189,6 +191,10 @@ export default async function HomePage() {
   const celebrating =
     !!monthsary && monthsary.daysSince !== null && monthsary.daysSince < CELEBRATE_DAYS;
 
+  // our year in moments: teaser in December, a big card while live / just final.
+  const wrapped = /^\d{4}-\d{2}-\d{2}$/.test(STARTED_ON) ? homeWrapped(wrappedToday(), STARTED_ON) : null;
+  const wrappedArchive = /^\d{4}-\d{2}-\d{2}$/.test(STARTED_ON) && openableYears(STARTED_ON, wrappedToday()).length > 0;
+
   const isEvening = ["evening", "night"].includes(daypart(localHour(ctx.profile.timezone)));
   const unopenedForYou =
     ctx.role === "keeper" ? forYou.filter((m) => m.opened_at === null).length : 0;
@@ -309,6 +315,16 @@ export default async function HomePage() {
           href={`/capsule/${capsuleReady.id}`}
           eyebrow="🕰️ kapsul waktu"
           title="Harinya sudah tiba. Ada kapsul yang bisa dibuka. ♡"
+          warm
+        />
+      ) : null}
+
+      {wrapped && wrapped.kind !== "teaser" ? (
+        <NoteCard
+          href={`/wrapped/${wrapped.year}`}
+          eyebrow={wrapped.kind === "live" ? "♡ our year in moments" : "♡ edisi final"}
+          title={`Tahun ${wrapped.year} kita sudah bisa dibuka. ♡`}
+          sub={wrapped.kind === "live" ? "Angkanya masih bergerak sampai 31 Desember →" : "Disimpan apa adanya →"}
           warm
         />
       ) : null}
@@ -464,6 +480,11 @@ export default async function HomePage() {
           />
           {monthsary && monthsary.months > 0 && !celebrating ? (
             <Tile href="/monthsary" icon="🗓️" label="Bulan kita" sub={`${monthsLabel(monthsary.months)} ♡`} />
+          ) : null}
+          {wrapped?.kind === "teaser" ? (
+            <Tile href="/wrapped" icon="🎁" label="our year in moments." sub={`${wrapped.daysUntil} hari lagi ♡`} />
+          ) : !wrapped && wrappedArchive ? (
+            <Tile href="/wrapped" icon="🎁" label="Our years together" />
           ) : null}
           {!capsuleErr ? <Tile href="/capsule" icon="🕰️" label="Kapsul Waktu" /> : null}
           {showReflect ? <Tile href="/reflect" icon="🌙" label="Refleksi malam" /> : null}

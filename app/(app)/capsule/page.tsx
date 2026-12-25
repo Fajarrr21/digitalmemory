@@ -9,7 +9,12 @@ import { NewCapsule } from "./new-capsule";
 
 export const metadata = { title: "Kapsul Waktu" };
 
-export default async function CapsulePage() {
+export default async function CapsulePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ open?: string; title?: string }>;
+}) {
+  const { open, title } = await searchParams;
   const ctx = await getSpaceContext();
   if (!ctx) return null;
   const today = localDateISO(ctx.profile.timezone);
@@ -63,7 +68,7 @@ export default async function CapsulePage() {
               );
             })}
           </ul>
-          <NewCapsule today={today} />
+          <NewCapsule today={today} openOn={open} title={title} />
         </>
       )}
     </div>

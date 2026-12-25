@@ -58,7 +58,7 @@ export type JourneyData = {
   writable: boolean;
 };
 
-type Viewer = {
+export type Viewer = {
   spaceId: string;
   userId: string;
   partnerId: string | null;
@@ -625,4 +625,13 @@ export async function getMonthRecap(v: Viewer, from: string, to: string): Promis
       flameDays: flame.flameDays.filter((d) => d >= from && d < to).length,
     },
   };
+}
+
+/**
+ * The road inside `[from, to)` for "our year in moments" — same footprints and
+ * privacy as /journey (viewer's RLS), so a "first" here is a first ever.
+ */
+export async function getYearRoad(v: Viewer, from: string, to: string): Promise<Footprint[]> {
+  const { candidates } = await collect(v, true);
+  return buildRoad(candidates).filter((f) => f.kind !== "start" && f.date >= from && f.date < to);
 }

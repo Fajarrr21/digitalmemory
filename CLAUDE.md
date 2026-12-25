@@ -895,6 +895,27 @@ migrations + setup.
   live in `next.config.ts`. `browser-image-compression`'s worker loads its lib
   from our own `/public/vendor/` (via `lib/compress.ts` → `compressImage`), not
   jsdelivr — rename the vendored file when the package is upgraded.
+- **our year in moments. ♡ (migration 0035 — run it in the SQL editor).**
+  `/wrapped` "Our Years Together" archive · `/wrapped/[year]` a 12-page
+  full-screen story (cover, numbers → links, memorable moments with an honest
+  reason, months (quiet ones said calmly), little details, words, firsts +
+  custom milestones, people (no ranking), favourite chapter, reflection, next
+  chapter (+ capsule letter for next year via `/capsule?open=&title=`), final
+  card). Year = Asia/Jakarta, half-open [Y-01-01, Y+1-01-01); 2026 starts at
+  `STARTED_ON`. Live 25–31 Dec (numbers move), final from 1 Jan: numbers frozen
+  ONCE into `annual_wrapped.snapshot` (on first open or the daily cron
+  `finalizeDueEditions`). Numbers are counts only, computed on the admin client
+  with share-safe filters; the road / quotes / songs come from the viewer's
+  RLS (journey `getYearRoad`), so nothing private shows. Quotes only from
+  OPENED letters + memories, re-checked server-side (`isQuoteOf`). Tables:
+  `annual_wrapped` (server-written only), `_highlights` (one chapter per
+  person), `_responses` (private until shared), `_views` (own progress, resume),
+  `_reactions`, `_exports`; writes refused by RLS once the year is over
+  (reactions/progress still allowed). Share card = canvas PNG with toggles +
+  preview, never auto-shared. Home: teaser tile from 1 Dec, big card while
+  live and until 14 Jan, archive tile after. Pure + tested
+  `lib/wrapped/logic.ts`; RLS test `node --env-file=.env.local
+  scripts/test-wrapped.mjs`. No AI, nothing notifies.
 - Next (optional): unlockables, offline AI letter drafting, polish/a11y/perf.
 - Accounts: author fajarardiansyah912@gmail.com (Testing#2007) / keeper
   auliaareregita@gmail.com (mygravita) — both live in Supabase, email-confirmed.
